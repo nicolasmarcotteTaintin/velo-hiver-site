@@ -39,6 +39,11 @@
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15dGN4eml0bXdvbnFzb2ZhZWpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMTUxMTcsImV4cCI6MjA5ODY5MTExN30.28V3aHmAVC2NcirzBsy_A2_iogd11ioGiTIrTTyc6nU';
   var CLE_STOCKEE = 'cycloapp.trajets-hiver.cle';
   var VILLE_STOCKEE = 'cycloapp.trajets-hiver.ville';
+  // Les trajets masqués sur la carte de CETTE page (2026-11-27, demande de
+  // Nicolas : « un bouton pour afficher ou pas chacun des trajets »). Simple
+  // confort d'affichage, gardé dans ce navigateur : l'app n'en sait rien et
+  // continue de montrer tous les trajets.
+  var CACHES_STOCKES = 'cycloapp.trajets-hiver.caches';
 
   // Copie de lib/regions.ts (dépôt de l'app) : identifiant, nom, centre et
   // étendue affichée (en degrés).
@@ -323,6 +328,7 @@
     edition: null, // { id, region_id, nom, etat, note, controle, historique, modifie }
     outil: 'ligne', // 'ligne' ou 'courbe' : la sorte des points ajoutés
     occupe: false,
+    caches: {}, // id → vrai : trajet masqué sur la carte de cette page
   };
 
   function stockage(cle, valeur) {
@@ -335,6 +341,27 @@
     }
     return null;
   }
+
+  function lireCaches() {
+    try {
+      var liste = JSON.parse(stockage(CACHES_STOCKES) || '[]');
+      if (!Array.isArray(liste)) return {};
+      var caches = {};
+      liste.forEach(function (id) {
+        if (typeof id === 'string') caches[id] = true;
+      });
+      return caches;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function garderCaches() {
+    var ids = Object.keys(S.caches);
+    stockage(CACHES_STOCKES, ids.length ? JSON.stringify(ids) : null);
+  }
+
+  S.caches = lireCaches();
 
   // ------------------------------------------------------------------
   // Petits outils d'affichage
@@ -497,6 +524,7 @@
     var pale = !!S.edition;
     S.trajets.forEach(function (t) {
       if (S.edition && S.edition.id === t.id) return; // l'éditeur le dessine
+      if (S.caches[t.id]) return; // masqué par le bouton « œil » de la liste
       if (!t.points || t.points.length < 2) return;
       var choisi = t.id === S.choisi && !pale;
       var traits = tracerLigne(t.points, coucheTrajets, {
@@ -521,12 +549,65 @@
 
   function choisir(id, centrer) {
     S.choisi = id;
+    // Toucher le nom d'un trajet masqué le fait réapparaître : on veut le voir.
+    if (centrer && S.caches[id]) {
+      delete S.caches[id];
+      garderCaches();
+    }
     dessinerTrajets();
     afficherListe();
     var t = trouverTrajet(id);
     if (t && centrer) centrerSurPoints(t.points);
     var carteListe = document.querySelector('[data-trajet="' + id + '"]');
     if (carteListe && !centrer) carteListe.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // Le bouton « œil » d'un trajet : le montrer ou le cacher sur la carte.
+  function basculerVisibilite(id) {
+    if (S.caches[id]) delete S.caches[id];
+    else {
+      S.caches[id] = true;
+      if (S.choisi === id) S.choisi = null;
+    }
+    garderCaches();
+    dessinerTrajets();
+    afficherListe();
+  }
+
+  // « Tout afficher » / « Tout masquer », pour les trajets de la ville affichée.
+  function toutAfficher(visible) {
+    S.trajets.forEach(function (t) {
+      if (visible) delete S.caches[t.id];
+      else S.caches[t.id] = true;
+    });
+    if (!visible) S.choisi = null;
+    garderCaches();
+    dessinerTrajets();
+    afficherListe();
+  }
+
+  // Un œil ouvert, ou barré, dessiné en SVG (pas de police d'icônes ici).
+  function iconeOeil(visible) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('aria-hidden', 'true');
+    var traces = ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'];
+    if (visible) traces.push('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z');
+    else traces.push('M4 4l16 16');
+    traces.forEach(function (d) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', 'currentColor');
+      p.setAttribute('stroke-width', '2');
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(p);
+    });
+    return svg;
   }
 
   function trouverTrajet(id) {
@@ -893,6 +974,20 @@
       ])
     );
 
+    var nbCaches = S.trajets.filter(function (t) {
+      return S.caches[t.id];
+    }).length;
+    if (S.trajets.length > 1 || nbCaches) {
+      panneau.appendChild(
+        el('p', { class: 'discret cle' }, [
+          nbCaches ? nbCaches + ' masqué' + (nbCaches > 1 ? 's' : '') + ' sur la carte · ' : '',
+          nbCaches
+            ? el('button', { type: 'button', class: 'lien', onclick: function () { toutAfficher(true); } }, ['Tout afficher'])
+            : el('button', { type: 'button', class: 'lien', onclick: function () { toutAfficher(false); } }, ['Tout masquer']),
+        ])
+      );
+    }
+
     if (S.trajets.length === 0) {
       panneau.appendChild(
         el('div', { class: 'vide' }, [
@@ -904,11 +999,12 @@
     var liste = el('ul', { class: 'liste' });
     S.trajets.forEach(function (t) {
       var info = infoEtat(t.etat);
+      var cache = !!S.caches[t.id];
       liste.appendChild(
         // Une fiche en trois ou quatre rangées : le nom ; « depuis » et la
         // distance ; la note (deux lignes, entière quand le trajet est choisi) ;
         // les trois états avec « Modifier » à côté.
-        el('li', { class: 'trajet' + (t.id === S.choisi ? ' choisi' : ''), 'data-trajet': t.id }, [
+        el('li', { class: 'trajet' + (t.id === S.choisi ? ' choisi' : '') + (cache ? ' cache' : ''), 'data-trajet': t.id }, [
           el('div', { class: 'haut' }, [
             el('span', { class: 'pastille', style: 'background:' + info.couleur }),
             el(
@@ -922,6 +1018,20 @@
                 },
               },
               [t.nom]
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                class: 'oeil',
+                'aria-pressed': cache ? 'false' : 'true',
+                'aria-label': (cache ? 'Afficher ' : 'Masquer ') + t.nom + ' sur la carte',
+                title: cache ? 'Masqué sur la carte : toucher pour l’afficher' : 'Masquer sur la carte',
+                onclick: function () {
+                  basculerVisibilite(t.id);
+                },
+              },
+              [iconeOeil(!cache)]
             ),
           ]),
           el('div', { class: 'discret infos-trajet' }, [
