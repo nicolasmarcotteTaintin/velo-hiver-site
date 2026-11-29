@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open data — CycloApp</title>
+<meta name="description" content="Bike lane snow-clearing reports made in CycloApp, as GeoJSON, under the CC BY 4.0 license.">
+<link rel="alternate" hreflang="fr" href="https://cycloapp.ca/donnees-ouvertes.html">
+<link rel="alternate" hreflang="en" href="https://cycloapp.ca/en/open-data.html">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; color: #1c1c1e; line-height: 1.65; }
+  h1 { font-size: 1.6em; margin-bottom: 4px; }
+  h2 { font-size: 1.15em; margin-top: 32px; color: #0A66C2; }
+  .date { color: #6e6e73; font-size: 0.92em; margin-bottom: 28px; }
+  ul { padding-left: 22px; }
+  a { color: #0A66C2; }
+  .important { background: #E8F0FB; border-radius: 10px; padding: 14px 16px; }
+  /* The feed address: on its own line, wrapped anywhere on a phone. */
+  .adresse { background: #f2f2f7; border-radius: 10px; padding: 12px 14px; margin: 8px 0 14px;
+             font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+             overflow-wrap: anywhere; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+         background: #f2f2f7; border-radius: 5px; padding: 1px 5px; }
+  pre { background: #f2f2f7; border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 0.85em; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 0.95em; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e5e5ea; }
+  th { color: #6e6e73; font-weight: 600; font-size: 0.9em; }
+  td:first-child { white-space: nowrap; }
+  footer { margin-top: 48px; font-size: 0.9em; color: #6e6e73; border-top: 1px solid #e5e5ea; padding-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Open data</h1>
+<p class="date">CycloApp — published since November 29, 2026</p>
+
+<p>The snow-clearing reports that cyclists make in CycloApp are published as <strong>open
+data</strong>, in a standard format, GeoJSON. Anyone can use them, with no account and no key:
+for a map on a website, an analysis, a news story or a tool for a cycling group.</p>
+
+<h2>The feed address</h2>
+<p class="adresse">https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/flux-signalements</p>
+<ul>
+  <li><strong>A single city</strong>: add <code>?city=montreal</code> to the end of the address. The
+      other values are <code>quebec</code>, <code>sherbrooke</code>, <code>gatineau</code>,
+      <code>granby</code> and <code>trois-rivieres</code>.</li>
+  <li><strong>Freshness</strong>: the feed is rebuilt at most once a minute, so a new report shows
+      up in about a minute.</li>
+</ul>
+
+<h2>What it contains</h2>
+<p>One point per report, for the same period as the map in the app: currently, the <strong>last
+7 days</strong>. When a city's map is reset (on a storm morning, for example), that city's feed
+also starts over from that time.</p>
+<table>
+  <tr><th>Field</th><th>What it says</th></tr>
+  <tr><td>position</td><td>Longitude and latitude (WGS 84), rounded to about 1 m.</td></tr>
+  <tr><td><code>status</code></td><td><code>cleared</code>, <code>partial</code> (partially cleared) or <code>uncleared</code> (not cleared). <code>ice</code> is added when the app shows ice.</td></tr>
+  <tr><td><code>label_fr</code>, <code>label_en</code></td><td>The same status, in words, in French and in English.</td></tr>
+  <tr><td><code>city</code></td><td>The report's city.</td></tr>
+  <tr><td><code>observed_at</code></td><td>The date and time of the observation (UTC, ISO 8601), as given by the phone.</td></tr>
+  <tr><td><code>has_photo</code></td><td><code>true</code> if a photo comes with the report in the app.</td></tr>
+  <tr><td><code>id</code></td><td>An identifier that never changes, to recognize a report you have already read.</td></tr>
+</table>
+<p>The collection also gives its license (<code>license</code>), the period covered for each city
+(<code>periods</code>) and the time it was produced (<code>generated_at</code>).</p>
+
+<h2>What it does not contain, and why</h2>
+<p class="important">A position and a time tell where a person was, and when. Tied to a name, they
+would let someone follow that person's movements from one day to the next. So the feed is
+<strong>anonymous</strong>: it contains <strong>no name, no username and no account
+identifier</strong>.</p>
+<ul>
+  <li><strong>No photos</strong>: they stay in the app. The feed only says that a report has one.</li>
+  <li><strong>No full history</strong>: only the period the app shows.</li>
+</ul>
+
+<h2>How to use it</h2>
+<ul>
+  <li><strong>uMap</strong>: in a layer's properties, under "Remote data", paste the feed address
+      and choose the GeoJSON format.</li>
+  <li><strong>QGIS</strong>: Layer → Add Layer → Add Vector Layer, source type "Protocol: HTTP(S),
+      cloud, etc.", then paste the address.</li>
+  <li><strong>From the command line</strong>:</li>
+</ul>
+<pre><code>curl "https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/flux-signalements?city=montreal"</code></pre>
+<p>There is no point in querying the feed more than once a minute: it doesn't change more often.</p>
+
+<h2>License</h2>
+<p>The data is published under the
+<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>
+license. You may copy, redistribute and adapt it, including for commercial purposes, as long as you
+credit the source: <strong>"Signalements CycloApp (cycloapp.ca)"</strong>.</p>
+
+<h2>Before you use it</h2>
+<ul>
+  <li>These are <strong>reports from cyclists</strong>, made without on-site checks. They are not the
+      cities' official snow-clearing status.</li>
+  <li>A report describes a place <strong>at a given moment</strong>: the street may have changed since.</li>
+  <li>CycloApp is young: reports come mostly from Montréal, and from a small number of cyclists.
+      They are not enough to judge snow clearing across a whole city.</li>
+  <li>Fields may be added. The ones described here will keep their meaning.</li>
+</ul>
+
+<h2>Using it?</h2>
+<p>Write to us at <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>. Knowing who uses
+this data, and for what, helps us choose what comes next (an RSS feed, more fields, and so on).</p>
+
+<p class="date">This page is an English translation provided for convenience. In case of
+discrepancy, the <a href="../donnees-ouvertes.html">French version</a> prevails.</p>
+
+<footer>
+  <a href="index.html">Home</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy policy</a> · <a href="../donnees-ouvertes.html">Français</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Données ouvertes — CycloApp</title>
+<meta name="description" content="Les signalements de déblaiement des pistes cyclables faits dans CycloApp, en GeoJSON, sous licence CC BY 4.0.">
+<link rel="alternate" hreflang="fr" href="https://cycloapp.ca/donnees-ouvertes.html">
+<link rel="alternate" hreflang="en" href="https://cycloapp.ca/en/open-data.html">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; color: #1c1c1e; line-height: 1.65; }
+  h1 { font-size: 1.6em; margin-bottom: 4px; }
+  h2 { font-size: 1.15em; margin-top: 32px; color: #0A66C2; }
+  .date { color: #6e6e73; font-size: 0.92em; margin-bottom: 28px; }
+  ul { padding-left: 22px; }
+  a { color: #0A66C2; }
+  .important { background: #E8F0FB; border-radius: 10px; padding: 14px 16px; }
+  /* L'adresse du flux : sur sa propre ligne, coupée n'importe où sur un téléphone. */
+  .adresse { background: #f2f2f7; border-radius: 10px; padding: 12px 14px; margin: 8px 0 14px;
+             font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+             overflow-wrap: anywhere; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+         background: #f2f2f7; border-radius: 5px; padding: 1px 5px; }
+  pre { background: #f2f2f7; border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 0.85em; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 0.95em; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e5e5ea; }
+  th { color: #6e6e73; font-weight: 600; font-size: 0.9em; }
+  td:first-child { white-space: nowrap; }
+  footer { margin-top: 48px; font-size: 0.9em; color: #6e6e73; border-top: 1px solid #e5e5ea; padding-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Données ouvertes</h1>
+<p class="date">CycloApp — publiées depuis le 29 novembre 2026</p>
+
+<p>Les signalements de déblaiement faits par les cyclistes dans CycloApp sont publiés en
+<strong>données ouvertes</strong>, dans un format standard, le GeoJSON. N'importe qui peut s'en servir,
+sans compte et sans clé : pour une carte sur un site, une analyse, un article ou un outil pour
+un comité de cyclistes.</p>
+
+<h2>L'adresse du flux</h2>
+<p class="adresse">https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/flux-signalements</p>
+<ul>
+  <li><strong>Une seule ville</strong> : ajoute <code>?city=montreal</code> à la fin de l'adresse. Les
+      autres valeurs sont <code>quebec</code>, <code>sherbrooke</code>, <code>gatineau</code>,
+      <code>granby</code> et <code>trois-rivieres</code>.</li>
+  <li><strong>Fraîcheur</strong> : le flux est refait au plus une fois par minute. Un nouveau
+      signalement y paraît donc en une minute environ.</li>
+</ul>
+
+<h2>Ce qu'il contient</h2>
+<p>Un point par signalement, pour la même période que la carte de l'app : en ce moment, les
+<strong>7 derniers jours</strong>. Quand la carte d'une ville est remise à zéro (un matin de
+tempête, par exemple), le flux de cette ville repart lui aussi de cette heure-là.</p>
+<table>
+  <tr><th>Champ</th><th>Ce qu'il dit</th></tr>
+  <tr><td>position</td><td>Longitude et latitude (WGS 84), arrondies à environ 1 m.</td></tr>
+  <tr><td><code>status</code></td><td><code>cleared</code> (déblayé), <code>partial</code> (partiellement déblayé) ou <code>uncleared</code> (non déblayé). <code>ice</code> (glace) s'y ajoute quand l'app affiche la glace.</td></tr>
+  <tr><td><code>label_fr</code>, <code>label_en</code></td><td>Le même état, en mots, en français et en anglais.</td></tr>
+  <tr><td><code>city</code></td><td>La ville du signalement.</td></tr>
+  <tr><td><code>observed_at</code></td><td>La date et l'heure de l'observation (UTC, ISO 8601), donnée par le téléphone.</td></tr>
+  <tr><td><code>has_photo</code></td><td><code>true</code> si une photo accompagne le signalement dans l'app.</td></tr>
+  <tr><td><code>id</code></td><td>Un identifiant qui ne change pas, pour reconnaître un signalement déjà lu.</td></tr>
+</table>
+<p>La collection indique aussi sa licence (<code>license</code>), la période couverte pour chaque ville
+(<code>periods</code>) et l'heure à laquelle elle a été produite (<code>generated_at</code>).</p>
+
+<h2>Ce qu'il ne contient pas, et pourquoi</h2>
+<p class="important">Une position et une heure disent où une personne passait, et quand. Rattachées à
+un nom, elles permettraient de suivre ses déplacements d'un jour à l'autre. Le flux est donc
+<strong>anonyme</strong> : il ne contient <strong>ni nom, ni pseudonyme, ni identifiant de compte</strong>.</p>
+<ul>
+  <li><strong>Pas de photos</strong> : elles restent dans l'app. Le flux indique seulement qu'un
+      signalement en a une.</li>
+  <li><strong>Pas d'historique complet</strong> : seulement la période que montre l'app.</li>
+</ul>
+
+<h2>Comment s'en servir</h2>
+<ul>
+  <li><strong>uMap</strong> : dans les propriétés d'un calque, section « Données distantes », colle
+      l'adresse du flux et choisis le format GeoJSON.</li>
+  <li><strong>QGIS</strong> : Couche → Ajouter une couche → Ajouter une couche vecteur, type de source
+      « Protocole : HTTP(S), cloud, etc. », puis colle l'adresse.</li>
+  <li><strong>En ligne de commande</strong> :</li>
+</ul>
+<pre><code>curl "https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/flux-signalements?city=montreal"</code></pre>
+<p>Inutile d'interroger le flux plus d'une fois par minute : il ne change pas plus souvent.</p>
+
+<h2>Licence</h2>
+<p>Les données sont publiées sous licence
+<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.
+Tu peux les copier, les redistribuer et les transformer, y compris à des fins commerciales, à
+condition de citer la source : <strong>« Signalements CycloApp (cycloapp.ca) »</strong>.</p>
+
+<h2>À savoir avant de les utiliser</h2>
+<ul>
+  <li>Ce sont des <strong>signalements de cyclistes</strong>, faits sans vérification sur le terrain.
+      Ce n'est pas l'état officiel du déneigement des villes.</li>
+  <li>Un signalement décrit un endroit <strong>à un moment donné</strong> : la rue a pu changer depuis.</li>
+  <li>CycloApp est jeune : les signalements viennent surtout de Montréal, et d'un petit nombre de
+      cyclistes. Ils ne suffisent pas à juger le déneigement d'une ville entière.</li>
+  <li>Des champs pourront s'ajouter. Ceux décrits ici garderont leur sens.</li>
+</ul>
+
+<h2>Tu t'en sers ?</h2>
+<p>Écris-nous à <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>. Savoir qui utilise ces
+données, et pour quoi, nous aide à choisir la suite (un flux RSS, d'autres champs, etc.).</p>
+
+<footer>
+  <a href="index.html">Accueil</a> · <a href="conditions.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Politique de confidentialité</a> · <a href="en/open-data.html">English</a>
+</footer>
+</body>
+</html>
