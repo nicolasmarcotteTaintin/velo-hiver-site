@@ -19,7 +19,7 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p class="date">CycloApp — in effect July 7, 2026, updated November 9, 2026</p>
+<p class="date">CycloApp — in effect July 7, 2026, updated November 28, 2026</p>
 
 <p>CycloApp is a community app that helps Québec's winter cyclists know the snow-clearing
 state of the streets. This policy explains what data we collect, why, and what you can
@@ -38,6 +38,11 @@ do about it.</p>
       to filter out inappropriate content. Photos taken in “Automatic photos” mode stay on your phone
       until you sort them: only the ones you choose to send leave your phone, and Claude then locates
       the bike lane in them to crop the photo.</li>
+  <li><strong>Notification alerts</strong> (optional): if you turn on “Notify me when its status
+      changes” for a winter route, we keep, linked to your account, your phone's notification token
+      (provided by Apple or Google), the app's language, the list of routes you follow and your
+      notification hours. They are used only to send you these alerts. The token is removed when you
+      sign out on that phone.</li>
   <li><strong>Usage data</strong>: app usage events (screens viewed, features used), linked to an account identifier, to improve the app (PostHog).</li>
   <li><strong>Crash reports</strong>: technical information when the app crashes (Sentry), to fix bugs.</li>
 </ul>
@@ -52,14 +57,16 @@ do about it.</p>
 <h2>Where data is stored</h2>
 <p>Data is hosted or processed by our technical service providers: Supabase (database and
 photos), Anthropic (automatic analysis of the photos you send, by the Claude AI), PostHog
-(usage data), Sentry (crash reports) and Resend (service emails). Their servers are located
-in the United States.</p>
+(usage data), Sentry (crash reports), Resend (service emails) and Expo (sending notifications:
+Expo receives your phone's token and the alert's text, which it passes on to Apple's or Google's
+notification service). Their servers are located in the United States.</p>
 
 <h2>Retention and deletion</h2>
 <ul>
   <li>Your data is kept for as long as your account exists.</li>
   <li>You can <strong>delete your account directly in the app</strong> (menu → “Delete my account”):
-      your profile, routes, photos and reports are then permanently erased.</li>
+      your profile, routes, photos, reports, followed routes and notification tokens are then
+      permanently erased.</li>
   <li>You can also delete each photo individually (menu → “My photos”).</li>
   <li>Step-by-step instructions, with or without access to the app: <a href="delete-account.html">Delete my account</a>.</li>
 </ul>

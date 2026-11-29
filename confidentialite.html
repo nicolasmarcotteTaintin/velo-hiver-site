@@ -19,7 +19,7 @@
 </head>
 <body>
 <h1>Politique de confidentialité</h1>
-<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 9 novembre 2026</p>
+<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 28 novembre 2026</p>
 
 <p>CycloApp est une application communautaire qui aide les cyclistes hivernaux du Québec à
 connaître l'état de déblaiement des rues. Cette politique explique quelles données nous
@@ -38,6 +38,11 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
       pour écarter les contenus inappropriés. Les photos prises par le mode « Photos automatiques » restent
       sur ton téléphone jusqu'à ce que tu les tries : seules celles que tu choisis d'envoyer quittent ton
       téléphone, et Claude y repère alors la piste cyclable pour recadrer la photo.</li>
+  <li><strong>Alertes par notification</strong> (facultatives) : si tu actives « M'avertir quand son
+      état change » sur un trajet d'hiver, nous gardons, liés à ton compte, le jeton de notification de
+      ton téléphone (fourni par Apple ou Google), la langue de l'app, la liste des trajets que tu suis et
+      tes heures de notification. Ils servent uniquement à t'envoyer ces alertes. Le jeton est retiré
+      quand tu te déconnectes de ce téléphone.</li>
   <li><strong>Données d'utilisation</strong> : événements d'usage de l'app (écrans consultés, fonctionnalités utilisées), liés à un identifiant de compte, pour améliorer l'application (PostHog).</li>
   <li><strong>Rapports d'erreur</strong> : informations techniques en cas de plantage (Sentry), pour corriger les bogues.</li>
 </ul>
@@ -52,14 +57,16 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
 <h2>Où sont stockées les données</h2>
 <p>Les données sont hébergées ou traitées par nos sous-traitants techniques : Supabase (base de
 données et photos), Anthropic (analyse automatique des photos envoyées par l'IA Claude), PostHog
-(données d'utilisation), Sentry (rapports d'erreur) et Resend (courriels de service). Leurs
-serveurs sont situés aux États-Unis.</p>
+(données d'utilisation), Sentry (rapports d'erreur), Resend (courriels de service) et Expo (envoi
+des notifications : Expo reçoit le jeton de ton téléphone et le texte de l'alerte, qu'il transmet au
+service de notifications d'Apple ou de Google). Leurs serveurs sont situés aux États-Unis.</p>
 
 <h2>Conservation et suppression</h2>
 <ul>
   <li>Tes données sont conservées tant que ton compte existe.</li>
   <li>Tu peux <strong>supprimer ton compte directement dans l'app</strong> (menu → « Supprimer mon compte ») :
-      profil, itinéraires, photos et signalements sont alors effacés définitivement.</li>
+      profil, itinéraires, photos, signalements, trajets suivis et jetons de notification sont alors
+      effacés définitivement.</li>
   <li>Tu peux aussi supprimer chaque photo individuellement (menu → « Mes photos »).</li>
   <li>Marche à suivre détaillée, avec ou sans accès à l'app : <a href="supprimer-compte.html">Supprimer mon compte</a>.</li>
 </ul>
