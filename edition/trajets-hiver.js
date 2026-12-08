@@ -39,10 +39,14 @@
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15dGN4eml0bXdvbnFzb2ZhZWpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMTUxMTcsImV4cCI6MjA5ODY5MTExN30.28V3aHmAVC2NcirzBsy_A2_iogd11ioGiTIrTTyc6nU';
   var CLE_STOCKEE = 'cycloapp.trajets-hiver.cle';
   var VILLE_STOCKEE = 'cycloapp.trajets-hiver.ville';
-  // Les trajets masqués sur la carte de CETTE page (2026-11-27, demande de
-  // Nicolas : « un bouton pour afficher ou pas chacun des trajets »). Simple
-  // confort d'affichage, gardé dans ce navigateur : l'app n'en sait rien et
-  // continue de montrer tous les trajets.
+  // Le bouton « œil » d'un trajet MASQUE LE TRAJET DANS L'APP (migration 0055,
+  // 2026-12-07, demande de Nicolas : « je ne veux pas que ce soit masqué sur le
+  // browser, je veux que ce soit masqué sur l'app »). La base le garde
+  // (colonne `masque`) : l'app ne le reçoit plus, et il ne sonne plus. La page,
+  // elle, le dessine encore, en pâle.
+  // Du 2026-11-27 au 2026-12-07, l'œil ne cachait le trajet que sur la carte
+  // de cette page, rangé dans le navigateur sous cette clé : effacée au
+  // démarrage (plus bas), pour ne rien laisser derrière.
   var CACHES_STOCKES = 'cycloapp.trajets-hiver.caches';
 
   // Copie de lib/regions.ts (dépôt de l'app) : identifiant, nom, centre et
@@ -256,16 +260,22 @@
   }
 
   // `source` (migration 0040, appliquée le 2026-11-12) : sans elle en base, la
-  // lecture échouerait (42703).
-  var COLONNES = 'id,region_id,nom,etat,note,controle,points,distance_m,etat_depuis,modifie_le,source';
+  // lecture échouerait (42703). `masque` : migration 0055.
+  var COLONNES = 'id,region_id,nom,etat,note,controle,points,distance_m,etat_depuis,modifie_le,source,masque';
   var api = {
     verifierCle: function (cle) {
       return appeler('/rest/v1/rpc/trajets_hiver_verifier_cle', { p_cle: cle });
     },
+    // Par la fonction de la 0055, avec la clé : la lecture publique de la
+    // table ne rend plus les trajets masqués, la page doit les voir.
     lister: function (ville) {
-      return appeler(
-        '/rest/v1/trajets_hiver?select=' + COLONNES + '&region_id=eq.' + encodeURIComponent(ville) + '&order=nom.asc'
-      );
+      return appeler('/rest/v1/rpc/trajets_hiver_lister?select=' + COLONNES + '&order=nom.asc', {
+        p_cle: S.cle,
+        p_region_id: ville,
+      });
+    },
+    masquer: function (id, masque) {
+      return appeler('/rest/v1/rpc/trajets_hiver_masquer', { p_cle: S.cle, p_id: id, p_masque: masque });
     },
     enregistrer: function (t) {
       return appeler('/rest/v1/rpc/trajets_hiver_enregistrer', {
@@ -308,7 +318,7 @@
       case 'PGRST205':
       case '42P01':
       case '42883':
-        return 'Pas encore disponible : la base n’a pas encore les trajets d’hiver (migration 0038).';
+        return 'Pas encore disponible : la base n’a pas encore les trajets d’hiver (migrations 0038 et 0055).';
     }
     if (e instanceof TypeError) return 'Pas de connexion au serveur. Vérifier le réseau, puis réessayer.';
     return 'Erreur inattendue : ' + ((e && e.message) || e);
@@ -324,11 +334,10 @@
     ville: null,
     trajets: [],
     choisi: null, // id du trajet mis en avant dans la liste
-    enCours: {}, // id → vrai pendant un changement d'état
+    enCours: {}, // id → vrai pendant un changement d'état, ou de « masqué »
     edition: null, // { id, region_id, nom, etat, note, controle, historique, modifie }
     outil: 'ligne', // 'ligne' ou 'courbe' : la sorte des points ajoutés
     occupe: false,
-    caches: {}, // id → vrai : trajet masqué sur la carte de cette page
   };
 
   function stockage(cle, valeur) {
@@ -342,26 +351,8 @@
     return null;
   }
 
-  function lireCaches() {
-    try {
-      var liste = JSON.parse(stockage(CACHES_STOCKES) || '[]');
-      if (!Array.isArray(liste)) return {};
-      var caches = {};
-      liste.forEach(function (id) {
-        if (typeof id === 'string') caches[id] = true;
-      });
-      return caches;
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function garderCaches() {
-    var ids = Object.keys(S.caches);
-    stockage(CACHES_STOCKES, ids.length ? JSON.stringify(ids) : null);
-  }
-
-  S.caches = lireCaches();
+  // L'ancien masquage, propre à ce navigateur (voir CACHES_STOCKES) : oublié.
+  stockage(CACHES_STOCKES, null);
 
   // ------------------------------------------------------------------
   // Petits outils d'affichage
@@ -518,26 +509,30 @@
   }
 
   // Les trajets enregistrés de la ville. Pendant une édition, ils restent
-  // visibles mais pâles, et ne réagissent plus au toucher.
+  // visibles mais pâles, et ne réagissent plus au toucher. Un trajet MASQUÉ
+  // DANS L'APP (0055) reste sur la carte de la page, pâle lui aussi, mais
+  // toujours touchable.
   function dessinerTrajets() {
     coucheTrajets.clearLayers();
     var pale = !!S.edition;
     S.trajets.forEach(function (t) {
       if (S.edition && S.edition.id === t.id) return; // l'éditeur le dessine
-      if (S.caches[t.id]) return; // masqué par le bouton « œil » de la liste
       if (!t.points || t.points.length < 2) return;
       var choisi = t.id === S.choisi && !pale;
+      var estompe = pale || t.masque === true;
       var traits = tracerLigne(t.points, coucheTrajets, {
         etat: t.etat,
         epaisseur: choisi ? 7 : 5,
         halo: choisi ? 13 : 9,
-        opacite: pale ? 0.4 : 1,
-        opaciteHalo: pale ? 0.5 : 0.95,
+        opacite: estompe ? 0.4 : 1,
+        opaciteHalo: estompe ? 0.5 : 0.95,
         interactif: !pale,
       });
       if (!pale) {
         traits.forEach(function (ligne) {
-          ligne.bindTooltip(el('span', {}, [t.nom]), { sticky: true });
+          ligne.bindTooltip(el('span', {}, [t.masque === true ? t.nom + ' (masqué dans l’app)' : t.nom]), {
+            sticky: true,
+          });
           ligne.on('click', function (e) {
             L.DomEvent.stopPropagation(e);
             choisir(t.id, false);
@@ -549,11 +544,6 @@
 
   function choisir(id, centrer) {
     S.choisi = id;
-    // Toucher le nom d'un trajet masqué le fait réapparaître : on veut le voir.
-    if (centrer && S.caches[id]) {
-      delete S.caches[id];
-      garderCaches();
-    }
     dessinerTrajets();
     afficherListe();
     var t = trouverTrajet(id);
@@ -562,28 +552,37 @@
     if (carteListe && !centrer) carteListe.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // Le bouton « œil » d'un trajet : le montrer ou le cacher sur la carte.
-  function basculerVisibilite(id) {
-    if (S.caches[id]) delete S.caches[id];
-    else {
-      S.caches[id] = true;
-      if (S.choisi === id) S.choisi = null;
-    }
-    garderCaches();
-    dessinerTrajets();
+  // Le bouton « œil » d'un trajet : le masquer dans l'app, ou l'y réafficher
+  // (0055). Masquer demande confirmation : les usagers ne le verront plus.
+  // Il n'y a plus de « Tout masquer » : couper tous les trajets d'une ville,
+  // c'est le réglage à distance `trajets_hiver` (0043).
+  function basculerMasque(t) {
+    if (S.enCours[t.id]) return;
+    var masquer = t.masque !== true;
+    if (
+      masquer &&
+      !window.confirm(
+        'Masquer « ' + t.nom + ' » dans l’app ? Les usagers ne le verront plus et ne recevront plus ses alertes. Il reste ici, en pâle.'
+      )
+    )
+      return;
+    S.enCours[t.id] = true;
     afficherListe();
-  }
-
-  // « Tout afficher » / « Tout masquer », pour les trajets de la ville affichée.
-  function toutAfficher(visible) {
-    S.trajets.forEach(function (t) {
-      if (visible) delete S.caches[t.id];
-      else S.caches[t.id] = true;
-    });
-    if (!visible) S.choisi = null;
-    garderCaches();
-    dessinerTrajets();
-    afficherListe();
+    api
+      .masquer(t.id, masquer)
+      .then(function (nouveau) {
+        remplacer(nouveau);
+        avis('« ' + nouveau.nom + ' » : ' + (nouveau.masque ? 'masqué dans l’app.' : 'de nouveau visible dans l’app.'));
+      })
+      .catch(function (e) {
+        traiterErreur(e, false);
+      })
+      .then(function () {
+        delete S.enCours[t.id];
+        if (!S.cle) return; // clé refusée : l'écran de la clé reste affiché
+        dessinerTrajets();
+        afficherListe();
+      });
   }
 
   // Un œil ouvert, ou barré, dessiné en SVG (pas de police d'icônes ici).
@@ -974,16 +973,13 @@
       ])
     );
 
-    var nbCaches = S.trajets.filter(function (t) {
-      return S.caches[t.id];
+    var nbMasques = S.trajets.filter(function (t) {
+      return t.masque === true;
     }).length;
-    if (S.trajets.length > 1 || nbCaches) {
+    if (nbMasques) {
       panneau.appendChild(
         el('p', { class: 'discret cle' }, [
-          nbCaches ? nbCaches + ' masqué' + (nbCaches > 1 ? 's' : '') + ' sur la carte · ' : '',
-          nbCaches
-            ? el('button', { type: 'button', class: 'lien', onclick: function () { toutAfficher(true); } }, ['Tout afficher'])
-            : el('button', { type: 'button', class: 'lien', onclick: function () { toutAfficher(false); } }, ['Tout masquer']),
+          nbMasques + ' masqué' + (nbMasques > 1 ? 's' : '') + ' dans l’app (en pâle sur cette carte)',
         ])
       );
     }
@@ -999,7 +995,7 @@
     var liste = el('ul', { class: 'liste' });
     S.trajets.forEach(function (t) {
       var info = infoEtat(t.etat);
-      var cache = !!S.caches[t.id];
+      var cache = t.masque === true; // masqué dans l'app (0055)
       liste.appendChild(
         // Une fiche en trois ou quatre rangées : le nom ; « depuis » et la
         // distance ; la note (deux lignes, entière quand le trajet est choisi) ;
@@ -1025,10 +1021,11 @@
                 type: 'button',
                 class: 'oeil',
                 'aria-pressed': cache ? 'false' : 'true',
-                'aria-label': (cache ? 'Afficher ' : 'Masquer ') + t.nom + ' sur la carte',
-                title: cache ? 'Masqué sur la carte : toucher pour l’afficher' : 'Masquer sur la carte',
+                'aria-label': (cache ? 'Afficher ' : 'Masquer ') + t.nom + ' dans l’app',
+                title: cache ? 'Masqué dans l’app : toucher pour l’y afficher' : 'Visible dans l’app : toucher pour l’y masquer',
+                disabled: !!S.enCours[t.id],
                 onclick: function () {
-                  basculerVisibilite(t.id);
+                  basculerMasque(t);
                 },
               },
               [iconeOeil(!cache)]
@@ -1048,6 +1045,16 @@
                       'État mis à jour automatiquement d’après une source officielle. Un changement fait ici tient jusqu’au prochain changement chez la source.',
                   },
                   ['auto']
+                )
+              : null,
+            cache
+              ? el(
+                  'span',
+                  {
+                    class: 'masque-app',
+                    title: 'Les usagers ne voient pas ce trajet dans l’app, et ne reçoivent pas ses alertes. L’œil le réaffiche.',
+                  },
+                  ['masqué dans l’app']
                 )
               : null,
           ]),
