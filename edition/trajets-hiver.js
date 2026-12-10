@@ -36,7 +36,7 @@
   // La clé PUBLIQUE de Supabase, la même que dans l'app et sur la page
   // d'accueil (formulaire Android) : elle ne donne aucun droit d'écriture ici.
   var ANON =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15dGN4eml0bXdvbnFzb2ZhZWpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMTUxMTcsImV4cCI6MjA5ODY5MTExN30.28V3aHmAVC2NcirzBsy_A2_iogd11ioGiTIrTTyc6nU';
+    'sb_publishable_wjbHQa3_6Iu2hqlF1RgDDw_YUH28id5';
   var CLE_STOCKEE = 'cycloapp.trajets-hiver.cle';
   var VILLE_STOCKEE = 'cycloapp.trajets-hiver.ville';
   // Le bouton « œil » d'un trajet MASQUE LE TRAJET DANS L'APP (migration 0055,
