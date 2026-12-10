@@ -12,36 +12,11 @@
   h1 { font-size: 1.8em; }
   p { color: #6e6e73; }
   a { color: #0A66C2; font-weight: 600; text-decoration: none; display: inline-block; margin: 8px 14px; }
-  /* Bouton App Store : noir arrondi, lisible sur mobile comme sur écran large */
-  .appstore { background: #1c1c1e; color: #fff; padding: 14px 26px; border-radius: 12px;
-              font-size: 1.05em; margin: 22px 0 10px; }
-  .appstore:hover { background: #000; }
-  /* Bloc « Android » : l'app n'est pas encore publique sur Google Play (test
-     fermé). Google n'envoie AUCUNE invitation automatique : on recueille ici
-     l'adresse du compte Google, qui est ajoutée à la liste des testeurs, et
-     le lien de participation part ensuite à la main. */
-  .android { background: #E8F0FB; border-radius: 14px; padding: 24px 22px 10px;
-             margin: 26px 0 6px; text-align: left; }
-  .android h2 { font-size: 1.15em; margin: 0 0 10px; }
-  .android p { margin: 0 0 14px; color: #4a4a4f; }
-  .android .cta { background: #0A66C2; color: #fff; padding: 12px 22px;
-                  border-radius: 12px; margin: 0 0 14px; }
-  .android .cta:hover { background: #08529c; }
-  .android .fine { font-size: 0.9em; color: #6e6e73; }
-  .android form { margin: 0 0 6px; }
-  .android input { font: inherit; width: 100%; box-sizing: border-box; padding: 12px 14px;
-                   border: 1px solid #c9d6e8; border-radius: 10px; background: #fff;
-                   color: #1c1c1e; margin-bottom: 10px; }
-  .android input:focus { outline: 2px solid #0A66C2; outline-offset: 1px; border-color: #0A66C2; }
-  .android button { font: inherit; font-weight: 600; cursor: pointer; border: 0;
-                    background: #0A66C2; color: #fff; padding: 12px 22px; border-radius: 12px; }
-  .android button:hover { background: #08529c; }
-  .android button[disabled] { background: #8fb4dc; cursor: default; }
-  /* Piège à robots : invisible et hors du parcours au clavier. */
-  .android .piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .android .etat { margin: 12px 0 0; font-size: 0.95em; min-height: 1.2em; }
-  .android .etat.ok { color: #1a7f3c; font-weight: 600; }
-  .android .etat.ko { color: #b3261e; font-weight: 600; }
+  /* Boutons des magasins (App Store, Google Play) : noirs arrondis, côte à côte
+     sur grand écran, l'un sous l'autre quand la largeur manque. */
+  .magasin { background: #1c1c1e; color: #fff; padding: 14px 26px; border-radius: 12px;
+             font-size: 1.05em; margin: 22px 6px 10px; }
+  .magasin:hover { background: #000; }
   /* Galerie de captures : 4 colonnes sur grand écran... */
   .captures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 0 18px; }
   .captures img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #e3e3e6; }
@@ -57,20 +32,10 @@
 <body>
 <h1>🚴❄️ CycloApp</h1>
 <p>L'état du déneigement des rues, par et pour les cyclistes, de Québec, Granby, Montréal, Sherbrooke, Gatineau et Trois-Rivières.</p>
-<p><a class="appstore" href="https://apps.apple.com/ca/app/id6787484807">Télécharger sur l'App Store</a></p>
-<section class="android">
-  <h2>🤖 Tu roules avec un Android ?</h2>
-  <p>La version Android existe : elle est en <strong>test fermé</strong> sur Google Play, le temps de la roder avec un petit groupe de cyclistes. Tu peux en faire partie : laisse-moi ton adresse et je t'ajoute à la liste.</p>
-  <form id="form-android">
-    <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label>
-    <input name="courriel" type="email" required autocomplete="email" inputmode="email"
-           placeholder="Ton adresse de compte Google" aria-label="Adresse de compte Google">
-    <input name="nom" type="text" autocomplete="name" placeholder="Ton nom (facultatif)" aria-label="Ton nom (facultatif)">
-    <button type="submit">Devenir testeur Android</button>
-  </form>
-  <p class="etat" id="etat-android" role="status" aria-live="polite"></p>
-  <p class="fine">Donne bien l'adresse du <strong>compte Google utilisé sur ton téléphone</strong> : c'est elle, et elle seule, qui ouvre l'accès au test. Tu recevras ensuite un lien pour rejoindre le test ; une fois accepté, CycloApp s'installe depuis le Play&nbsp;Store comme n'importe quelle autre application, et se met à jour toute seule.</p>
-</section>
+<p>
+  <a class="magasin" href="https://apps.apple.com/ca/app/id6787484807">Télécharger sur l'App Store</a>
+  <a class="magasin" href="https://play.google.com/store/apps/details?id=com.nicolasmarcotte.velohiver&amp;hl=fr">Télécharger sur Google Play</a>
+</p>
 <div class="captures">
   <img src="images/capture-fr-1.jpg" width="552" height="1200" loading="lazy" alt="Carte de Montréal avec les signalements de déblaiement et la météo du jour">
   <img src="images/capture-fr-2.jpg" width="552" height="1200" loading="lazy" alt="Un itinéraire tracé sur la carte, avec les photos prises le long du chemin">
@@ -86,47 +51,5 @@
 <p>Une question, un bogue, une idée ? <a href="https://discord.gg/Rarg3gYZT8">Rejoins le Discord</a></p>
 <p>Contact : <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a></p>
 <p><a href="en/index.html">English</a></p>
-<script>var T = {
-  langue: 'fr',
-  envoi: 'Envoi en cours…',
-  merci: 'Merci ! Je t\'ajoute à la liste et tu recevras le lien de participation par courriel.',
-  erreur: 'L\'envoi a échoué. Écris-moi directement à <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.',
-};</script>
-<script>
-// Formulaire « testeur Android » : envoie l'adresse à une fonction Supabase, qui
-// relaie par courriel (Resend). Aucun secret ici — la clé Supabase publique est
-// celle qui vit déjà dans l'application mobile, prévue pour être publique.
-(function () {
-  var f = document.getElementById('form-android');
-  if (!f) return;
-  var etat = document.getElementById('etat-android');
-  var bouton = f.querySelector('button');
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    etat.className = 'etat';
-    etat.textContent = T.envoi;
-    bouton.disabled = true;
-    fetch('https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/testeur-android', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer sb_publishable_wjbHQa3_6Iu2hqlF1RgDDw_YUH28id5', apikey: 'sb_publishable_wjbHQa3_6Iu2hqlF1RgDDw_YUH28id5' },
-      body: JSON.stringify({
-        courriel: f.courriel.value, nom: f.nom.value, site: f.site.value, langue: T.langue,
-      }),
-    })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok || !res.j.ok) throw new Error('refus');
-        etat.className = 'etat ok';
-        etat.textContent = T.merci;
-        f.reset();
-      })
-      .catch(function () {
-        etat.className = 'etat ko';
-        etat.innerHTML = T.erreur;
-        bouton.disabled = false;
-      });
-  });
-})();
-</script>
 </body>
 </html>
