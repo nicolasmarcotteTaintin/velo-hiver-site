@@ -23,6 +23,12 @@
  *   Catmull-Rom « centripète » (elle ne fait ni boucle ni pointe parasite), avec
  *   un point tous les ~6 m. C'est cette ligne, et elle seule, que l'app lira.
  *
+ * LES SEGMENTS PARTAGÉS (migration 0065)
+ *   Un responsable partage un de ses itinéraires DEPUIS L'APP : il arrive ici
+ *   « à approuver », en essai (dans l'app, seuls lui et les super admins le
+ *   voient). « Ouvrir à tous » l'approuve ; « Remettre en essai » le recache.
+ *   Son statut et ses commentaires (les ronds bleus) se donnent dans l'app.
+ *
  * Aucune bibliothèque hors Leaflet, aucune étape de compilation : ce fichier est
  * servi tel quel.
  */
@@ -260,8 +266,10 @@
   }
 
   // `source` (migration 0040, appliquée le 2026-11-12) : sans elle en base, la
-  // lecture échouerait (42703). `masque` : migration 0055.
-  var COLONNES = 'id,region_id,nom,etat,note,controle,points,distance_m,etat_depuis,modifie_le,source,masque';
+  // lecture échouerait (42703). `masque` : migration 0055. `route_id`,
+  // `en_test`, `statut_le` : migration 0065.
+  var COLONNES =
+    'id,region_id,nom,etat,note,controle,points,distance_m,etat_depuis,modifie_le,source,masque,route_id,en_test,statut_le';
   var api = {
     verifierCle: function (cle) {
       return appeler('/rest/v1/rpc/trajets_hiver_verifier_cle', { p_cle: cle });
@@ -273,6 +281,13 @@
         p_cle: S.cle,
         p_region_id: ville,
       });
+    },
+    // Qui partage quoi, avec les commentaires : [{ trajet_id, par, commentaires }].
+    partages: function (ville) {
+      return appeler('/rest/v1/rpc/trajets_hiver_partages', { p_cle: S.cle, p_region_id: ville });
+    },
+    ouvrir: function (id, ouvert) {
+      return appeler('/rest/v1/rpc/trajets_hiver_ouvrir', { p_cle: S.cle, p_id: id, p_ouvert: ouvert });
     },
     masquer: function (id, masque) {
       return appeler('/rest/v1/rpc/trajets_hiver_masquer', { p_cle: S.cle, p_id: id, p_masque: masque });
@@ -312,13 +327,15 @@
         return 'Ce trajet n’existe plus (supprimé ailleurs ?). La liste est rechargée.';
       case 'P0009':
         return 'Déjà ' + MAX_TRAJETS + ' trajets dans cette ville : en retirer un avant d’en ajouter.';
+      case 'P0011':
+        return 'Aucun statut n’a encore été donné à ce segment : l’ouvrir le montrerait « ouvert » sans que personne l’ait vérifié.';
       case '23514':
         return 'Nom (' + NOM_MAX + ' caractères au plus), note (' + NOTE_MAX + ') ou état invalide.';
       case 'PGRST202':
       case 'PGRST205':
       case '42P01':
       case '42883':
-        return 'Pas encore disponible : la base n’a pas encore les trajets d’hiver (migrations 0038 et 0055).';
+        return 'Pas encore disponible : la base n’a pas encore les trajets d’hiver (migrations 0038, 0055 et 0065).';
     }
     if (e instanceof TypeError) return 'Pas de connexion au serveur. Vérifier le réseau, puis réessayer.';
     return 'Erreur inattendue : ' + ((e && e.message) || e);
@@ -333,6 +350,7 @@
     villeCle: null, // la ville à laquelle la clé est limitée, ou null
     ville: null,
     trajets: [],
+    partages: {}, // id du trajet → { par, commentaires } (0065)
     choisi: null, // id du trajet mis en avant dans la liste
     enCours: {}, // id → vrai pendant un changement d'état, ou de « masqué »
     edition: null, // { id, region_id, nom, etat, note, controle, historique, modifie }
@@ -384,11 +402,28 @@
     return (m / 1000).toFixed(1).replace('.', ',') + ' km';
   }
 
+  function formatHeure(d) {
+    return d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  // « 23 décembre, 14 h 05 »
+  function formatMoment(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '?';
+    return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) + ', ' + formatHeure(d);
+  }
+
   function formatDepuis(t) {
+    // Un segment partagé : l'heure du dernier statut donné, même inchangé.
+    if (t.route_id) {
+      return t.statut_le
+        ? infoEtat(t.etat).phrase + ' · Dernier statut : ' + formatMoment(t.statut_le)
+        : 'Aucun statut encore';
+    }
     var d = new Date(t.etat_depuis);
     if (isNaN(d.getTime())) return infoEtat(t.etat).phrase;
     var maintenant = new Date();
-    var heure = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0');
+    var heure = formatHeure(d);
     var quand;
     if (d.toDateString() === maintenant.toDateString()) quand = 'aujourd’hui, ' + heure;
     else {
@@ -539,7 +574,47 @@
           });
         });
       }
+      // Les commentaires du responsable (0065), par-dessus le trait.
+      var partage = S.partages[t.id];
+      if (partage && !pale) {
+        partage.commentaires.forEach(function (c) {
+          L.circleMarker(versLatLng(c), { radius: 7, color: '#ffffff', weight: 2, fillColor: '#0a66c2', fillOpacity: 1 })
+            .bindTooltip(el('span', {}, [c.texte + ' (' + formatMoment(c.cree_le) + ')']))
+            .addTo(coucheTrajets);
+        });
+      }
     });
+  }
+
+  // Approuver un segment partagé (l'ouvrir à tous), ou le remettre en essai.
+  function basculerOuverture(t) {
+    if (S.enCours[t.id]) return;
+    var ouvrir = t.en_test === true;
+    if (
+      !window.confirm(
+        ouvrir
+          ? 'Ouvrir « ' + t.nom + ' » à tous ? Tous les usagers de l’app le verront, avec son statut et ses commentaires.'
+          : 'Remettre « ' + t.nom + ' » en essai ? Seuls son responsable et toi le verrez dans l’app.'
+      )
+    )
+      return;
+    S.enCours[t.id] = true;
+    afficherListe();
+    api
+      .ouvrir(t.id, ouvrir)
+      .then(function (nouveau) {
+        remplacer(nouveau);
+        avis('« ' + nouveau.nom + ' » : ' + (nouveau.en_test ? 'remis en essai.' : 'ouvert à tous.'));
+      })
+      .catch(function (e) {
+        traiterErreur(e, false);
+      })
+      .then(function () {
+        delete S.enCours[t.id];
+        if (!S.cle) return; // clé refusée : l'écran de la clé reste affiché
+        dessinerTrajets();
+        afficherListe();
+      });
   }
 
   function choisir(id, centrer) {
@@ -610,6 +685,14 @@
       svg.appendChild(p);
     });
     return svg;
+  }
+
+  function nomResponsable(t) {
+    return (S.partages[t.id] && S.partages[t.id].par) || '?';
+  }
+  function nombreCommentaires(t) {
+    var n = S.partages[t.id] ? S.partages[t.id].commentaires.length : 0;
+    return n ? ' · ' + n + (n > 1 ? ' commentaires' : ' commentaire') : '';
   }
 
   function trouverTrajet(id) {
@@ -987,6 +1070,42 @@
       );
     }
 
+    // Les segments partagés depuis l'app qui attendent une approbation (0065).
+    var aApprouver = S.trajets.filter(function (t) {
+      return t.route_id && t.en_test === true;
+    });
+    if (aApprouver.length) {
+      panneau.appendChild(
+        el('div', { class: 'a-approuver' }, [
+          el('strong', {}, [
+            aApprouver.length > 1 ? aApprouver.length + ' segments à approuver' : '1 segment à approuver',
+          ]),
+          el(
+            'ul',
+            {},
+            aApprouver.map(function (t) {
+              return el('li', {}, [
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'lien',
+                    onclick: function () {
+                      choisir(t.id, true);
+                      var fiche = document.querySelector('[data-trajet="' + t.id + '"]');
+                      if (fiche) fiche.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    },
+                  },
+                  [t.nom]
+                ),
+                ' · ' + nomResponsable(t),
+              ]);
+            })
+          ),
+        ])
+      );
+    }
+
     if (S.trajets.length === 0) {
       panneau.appendChild(
         el('div', { class: 'vide' }, [
@@ -997,7 +1116,9 @@
 
     var liste = el('ul', { class: 'liste' });
     S.trajets.forEach(function (t) {
-      var info = infoEtat(t.etat);
+      // Partagé, et personne n'en a encore donné le statut : gris, rien de choisi.
+      var sansStatut = !!t.route_id && !t.statut_le;
+      var info = sansStatut ? ETAT_INCONNU : infoEtat(t.etat);
       var cache = t.masque === true; // masqué dans l'app (0055)
       liste.appendChild(
         // Une fiche en trois ou quatre rangées : le nom ; « depuis » et la
@@ -1051,10 +1172,31 @@
                 )
               : null,
           ]),
+          t.route_id
+            ? el('div', { class: 'partage' }, [
+                el('span', { class: 'discret' }, [
+                  (t.en_test ? 'En essai · partagé par ' : 'Ouvert à tous · partagé par ') +
+                    nomResponsable(t) +
+                    nombreCommentaires(t),
+                ]),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'bouton' + (t.en_test ? ' primaire' : ''),
+                    disabled: !!S.enCours[t.id],
+                    onclick: function () {
+                      basculerOuverture(t);
+                    },
+                  },
+                  [t.en_test ? 'Ouvrir à tous' : 'Remettre en essai']
+                ),
+              ])
+            : null,
           t.note ? el('div', { class: 'note', title: t.note }, [t.note]) : null,
           el('div', { class: 'rangee-etats' }, [
             boutonsEtats(
-              t.etat,
+              sansStatut ? null : t.etat,
               function (etat) {
                 changerEtat(t, etat);
               },
@@ -1376,7 +1518,8 @@
   }
 
   function changerEtat(t, etat) {
-    if (t.etat === etat || S.enCours[t.id]) return;
+    // Un segment partagé : retoucher son état le CONFIRME (l'heure avance).
+    if ((t.etat === etat && !t.route_id) || S.enCours[t.id]) return;
     S.enCours[t.id] = true;
     afficherListe();
     api
@@ -1460,10 +1603,13 @@
     afficherChargement('Chargement des trajets…');
     coucheTrajets.clearLayers();
     coucheEdition.clearLayers();
-    return api
-      .lister(S.ville)
-      .then(function (liste) {
-        S.trajets = liste || [];
+    return Promise.all([api.lister(S.ville), api.partages(S.ville)])
+      .then(function (lus) {
+        S.trajets = lus[0] || [];
+        S.partages = {};
+        (lus[1] || []).forEach(function (p) {
+          S.partages[p.trajet_id] = p;
+        });
         trier();
         dessinerTrajets();
         afficherListe();
