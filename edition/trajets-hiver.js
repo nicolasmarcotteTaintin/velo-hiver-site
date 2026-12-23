@@ -590,8 +590,11 @@
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '18');
-    svg.setAttribute('height', '18');
+    // 24 px (et non 18) : depuis le 2026-12-23, l'œil barré est le SEUL
+    // signe d'un trajet masqué dans la liste (l'étiquette « masqué dans
+    // l'app » a été retirée à la demande de Nicolas).
+    svg.setAttribute('width', '24');
+    svg.setAttribute('height', '24');
     svg.setAttribute('aria-hidden', 'true');
     var traces = ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'];
     if (visible) traces.push('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z');
@@ -1045,16 +1048,6 @@
                       'État mis à jour automatiquement d’après une source officielle. Un changement fait ici tient jusqu’au prochain changement chez la source.',
                   },
                   ['auto']
-                )
-              : null,
-            cache
-              ? el(
-                  'span',
-                  {
-                    class: 'masque-app',
-                    title: 'Les usagers ne voient pas ce trajet dans l’app, et ne reçoivent pas ses alertes. L’œil le réaffiche.',
-                  },
-                  ['masqué dans l’app']
                 )
               : null,
           ]),
