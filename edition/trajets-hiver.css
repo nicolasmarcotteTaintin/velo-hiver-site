@@ -110,6 +110,15 @@ button[disabled] { cursor: default; opacity: 0.5; }
   display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px;
   background: var(--fond); color: var(--danger); font-weight: 600; font-size: 0.9em; cursor: help;
 }
+/* Un segment partagé depuis l'app (0065) : qui, et le bouton pour l'ouvrir. */
+.a-approuver {
+  margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px;
+  background: var(--bleu-doux); font-size: 0.92em;
+}
+.a-approuver ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.trajet .partage { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.92em; }
+.trajet .partage .discret { flex: 1; min-width: 0; }
+.trajet .partage .bouton { padding: 6px 10px; white-space: nowrap; }
 .trajet .infos-trajet { font-size: 0.85em; margin-top: 1px; }
 .trajet .auto {
   display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px;
