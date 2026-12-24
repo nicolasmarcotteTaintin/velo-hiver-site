@@ -26,49 +26,204 @@
 <link rel="alternate" hreflang="fr" href="https://cycloapp.ca/index.html">
 <link rel="alternate" hreflang="en" href="https://cycloapp.ca/en/index.html">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-         max-width: 720px; margin: 0 auto; padding: 60px 20px; color: #1c1c1e; line-height: 1.65; text-align: center; }
-  h1 { font-size: 1.8em; }
-  p { color: #6e6e73; }
-  a { color: #0A66C2; font-weight: 600; text-decoration: none; display: inline-block; margin: 8px 14px; }
-  /* Boutons des magasins (App Store, Google Play) : noirs arrondis, côte à côte
-     sur grand écran, l'un sous l'autre quand la largeur manque. */
-  .magasin { background: #1c1c1e; color: #fff; padding: 14px 26px; border-radius: 12px;
-             font-size: 1.05em; margin: 22px 6px 10px; }
-  .magasin:hover { background: #000; }
-  /* Galerie de captures : 4 colonnes sur grand écran... */
-  .captures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 0 18px; }
-  .captures img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #e3e3e6; }
-  /* ...et une bande qui défile au doigt sur téléphone (les marges négatives
-     annulent le padding du body pour un défilement pleine largeur). */
-  @media (max-width: 600px) {
-    .captures { display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-                margin: 0 -20px; padding: 12px 20px 18px; }
-    .captures img { flex: 0 0 62%; scroll-snap-align: center; }
+  /* Accueil : le style de la présentation de Sherbrooke (10 décembre 2026) :
+     couverture en dégradé bleu nuit, pages claires, cartes blanches, vrais
+     écrans de l'app dans leurs téléphones. */
+  :root { --bleu: #0A66C2; --bleu-doux: #E8F0FB; --encre: #0E1B2C; --texte: #26364A;
+          --texte-doux: #5B6B80; --fond: #F4F7FB; --bord: #D9E1EB; --marge: 40px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+         color: var(--encre); background: var(--fond); line-height: 1.5; }
+  a { color: var(--bleu); } a:hover { color: #084F96; }
+  img { display: block; }
+  .conteneur { max-width: 1200px; margin: 0 auto; padding: 0 var(--marge); }
+  .sombre { background: radial-gradient(1200px 700px at 15% 10%, #0E5AAE 0%, rgba(14,90,174,0) 60%),
+            linear-gradient(140deg, #0B2545 0%, #0A3D78 55%, #0A66C2 100%); color: #fff; }
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--bleu); margin: 0; }
+  .sombre .kicker { color: #9CC7F5; }
+  .sombre a { color: #fff; } .sombre a:hover { color: #D6E7FA; }
+  h2 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 12px 0 0; }
+  .lead { font-size: 19px; color: var(--texte-doux); margin: 16px 0 0; }
+
+  /* Couverture */
+  .couverture { position: relative; overflow: hidden; }
+  .couverture .conteneur { display: flex; flex-wrap: wrap; align-items: stretch; }
+  .langue { position: absolute; top: 18px; right: var(--marge); z-index: 2; color: #fff; font-weight: 600;
+            font-size: 15px; text-decoration: none; padding: 10px 12px; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .couverture-texte { flex: 1 1 480px; min-width: 0; padding: 96px 32px 96px 0; }
+  .couverture-texte .icone { width: 88px; height: 88px; border-radius: 22px; }
+  h1 { font-size: 76px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 24px 0 0; }
+  .slogan { font-size: 27px; line-height: 1.3; font-weight: 500; color: #D6E7FA; margin: 12px 0 0; }
+  .pastilles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .pastilles span { padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.13); font-size: 15px; font-weight: 600; }
+  .magasins { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .magasin { text-decoration: none; font-weight: 700; font-size: 16px; padding: 15px 24px; border-radius: 14px; }
+  .magasin.plein { background: #fff; color: #0B2545; }
+  .magasin.contour { color: #fff; background: rgba(255,255,255,.13); border: 1.5px solid rgba(255,255,255,.45); }
+  .magasin.plein:hover { color: #0B2545; background: #E8F0FB; } .magasin.contour:hover { color: #fff; background: rgba(255,255,255,.22); }
+  .couverture-visuel { flex: 1 1 460px; min-width: 0; position: relative; min-height: 620px; }
+  .photo-rue, .voile { position: absolute; top: 0; bottom: 0; right: calc(-1 * var(--marge)); width: 70%; height: 100%; }
+  .photo-rue { object-fit: cover; object-position: 50% 60%; }
+  .voile { background: linear-gradient(90deg, #0A3D78 0%, rgba(10,61,120,.55) 22%, rgba(10,61,120,0) 55%); }
+  .couverture-visuel .tel { position: absolute; left: 4%; top: 70px; transform: rotate(-4deg); box-shadow: 0 30px 70px rgba(0,0,0,.4); }
+
+  /* Téléphones (dimensions fixes : 620 × 1342 pour les écrans de l'app) */
+  .tel { width: 236px; height: 494px; border-radius: 38px; border: 8px solid #12171E; background: #12171E; overflow: hidden; flex: none; }
+  .tel img { width: 220px; height: 478px; object-fit: cover; border-radius: 30px; }
+  .telephones { flex: 0 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .telephones figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .telephones figure.decale { margin-top: 36px; }
+  .telephones figcaption { font-size: 13px; color: var(--texte-doux); }
+
+  /* Sections claires */
+  .section { padding: 88px 0; }
+  .section .conteneur { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+  .section.blanche { background: #fff; }
+  .colonne { flex: 1 1 480px; min-width: 0; }
+  .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 40px; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 20px; padding: 26px 26px 28px; }
+  .carte .numero { font-size: 30px; font-weight: 800; color: var(--bleu); }
+  .carte h3 { font-size: 22px; font-weight: 700; margin: 6px 0 0; }
+  .carte p { font-size: 17px; color: var(--texte-doux); margin: 6px 0 0; }
+  .photo-annotee { flex: 1 1 360px; min-width: 0; max-width: 420px; margin: 0 auto; position: relative; }
+  .photo-annotee img { width: 100%; height: auto; border-radius: 24px; }
+  .etiquette { position: absolute; left: 18px; bottom: 18px; background: #fff; border-radius: 99px; padding: 8px 16px 8px 12px;
+               display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .point { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+  .points { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-direction: column; gap: 18px; }
+  .points li { display: flex; gap: 14px; align-items: flex-start; font-size: 17.5px; line-height: 1.42; color: var(--texte); }
+  .points b { color: var(--encre); font-weight: 650; }
+  .ico { flex: 0 0 34px; height: 34px; border-radius: 10px; background: var(--bleu-doux); display: grid; place-items: center; }
+  .etats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .etat { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #DCE3EC; border-radius: 99px;
+          padding: 5px 12px 5px 9px; font-size: 14px; font-weight: 600; color: var(--encre); }
+  .etat .point { width: 11px; height: 11px; }
+  .inverse { flex-wrap: wrap-reverse !important; }
+
+  /* Fin */
+  .fin .conteneur { padding-top: 88px; padding-bottom: 88px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; }
+  .fin h2 { font-size: 52px; letter-spacing: -0.025em; }
+  .fin .lead { color: #D6E7FA; }
+  .contacts { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px; font-size: 18px; margin: 0; }
+  .contacts div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .contacts dt { width: 110px; color: #9CC7F5; font-weight: 650; }
+  .contacts dd { margin: 0; }
+  footer .conteneur { padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 15px; }
+
+  @media (max-width: 700px) {
+    :root { --marge: 20px; }
+    .couverture-texte { padding: 64px 0 36px; }
+    h1 { font-size: 56px; }
+    .slogan { font-size: 22px; }
+    .couverture-visuel { min-height: 470px; }
+    .tel { width: 180px; height: 378px; border-radius: 30px; border-width: 7px; }
+    .tel img { width: 166px; height: 364px; border-radius: 23px; }
+    .couverture-visuel .tel { top: 40px; }
+    h2 { font-size: 32px; } .fin h2 { font-size: 40px; }
+    .section { padding: 60px 0; }
+    .telephones { gap: 16px; }
+    .telephones figure.decale { margin-top: 24px; }
   }
 </style>
 </head>
 <body>
-<h1>🚴❄️ CycloApp</h1>
-<p>L'état du déneigement des rues, par et pour les cyclistes, de Québec, Granby, Montréal, Sherbrooke, Gatineau et Trois-Rivières.</p>
-<p>
-  <a class="magasin" href="https://apps.apple.com/ca/app/id6787484807">Télécharger sur l'App Store</a>
-  <a class="magasin" href="https://play.google.com/store/apps/details?id=com.nicolasmarcotte.velohiver&amp;hl=fr">Télécharger sur Google Play</a>
-</p>
-<div class="captures">
-  <img src="images/capture-fr-1.jpg" width="552" height="1200" loading="lazy" alt="Carte de Montréal avec les signalements de déblaiement et la météo du jour">
-  <img src="images/capture-fr-2.jpg" width="552" height="1200" loading="lazy" alt="Un itinéraire tracé sur la carte, avec les photos prises le long du chemin">
-  <img src="images/capture-fr-3.jpg" width="552" height="1200" loading="lazy" alt="Photo d'une piste cyclable déblayée, signalée il y a une minute">
-  <img src="images/capture-fr-4.jpg" width="552" height="1200" loading="lazy" alt="Photo d'un trottoir non déblayé après une bordée de neige">
-</div>
-<p>
-  <a href="confidentialite.html">Politique de confidentialité</a>
-  <a href="conditions.html">Conditions d'utilisation</a>
-  <a href="supprimer-compte.html">Supprimer mon compte</a>
-  <a href="donnees-ouvertes.html">Données ouvertes</a>
-</p>
-<p>Une question, un bogue, une idée ? <a href="https://discord.gg/Rarg3gYZT8">Rejoins le Discord</a></p>
-<p>Contact : <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a></p>
-<p><a href="en/index.html">English</a></p>
+<section class="couverture sombre">
+  <a class="langue" href="en/index.html" lang="en">English</a>
+  <div class="conteneur">
+    <div class="couverture-texte">
+      <img class="icone" src="images/icone-192.png" width="88" height="88" alt="">
+      <h1>CycloApp</h1>
+      <p class="slogan">L'état des rues à vélo, l'hiver, signalé par les cyclistes.</p>
+      <div class="pastilles"><span>iPhone et Android</span><span>Gratuit, sans publicité</span><span>Six villes du Québec</span></div>
+      <div class="magasins">
+        <a class="magasin plein" href="https://apps.apple.com/ca/app/id6787484807">Télécharger sur l'App Store</a>
+        <a class="magasin contour" href="https://play.google.com/store/apps/details?id=com.nicolasmarcotte.velohiver&amp;hl=fr">Télécharger sur Google Play</a>
+      </div>
+    </div>
+    <div class="couverture-visuel">
+      <img class="photo-rue" src="images/accueil-rue.jpg" width="900" height="1062" alt="Une piste cyclable enneigée en ville, un cycliste au loin">
+      <div class="voile"></div>
+      <div class="tel"><img src="images/ecran-carte.jpg" width="620" height="1342" alt="La carte de CycloApp, avec les signalements de déblaiement"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur">
+    <div class="colonne" style="flex-basis: 560px">
+      <p class="kicker">L'idée</p>
+      <h2>Le matin d'une tempête&nbsp;: est-ce que je roule&nbsp;? Et par où&nbsp;?</h2>
+      <p class="lead">Avant de partir, on ne sait pas quelles rues sont déblayées. CycloApp te le montre, grâce aux photos des cyclistes passés avant toi.</p>
+      <div class="cartes">
+        <div class="carte"><span class="numero">1</span><h3>Voir</h3><p>La carte de ta ville montre l'état des rues, photo à l'appui.</p></div>
+        <div class="carte"><span class="numero">2</span><h3>Vérifier</h3><p>Ton trajet habituel, et ce qui a été signalé le long du chemin.</p></div>
+        <div class="carte"><span class="numero">3</span><h3>Partager</h3><p>Une photo, un état : quelques secondes pour aider les suivants.</p></div>
+      </div>
+    </div>
+    <div class="photo-annotee">
+      <img src="images/accueil-rue-enneigee.jpg" width="900" height="1062" loading="lazy" alt="Une piste cyclable couverte de neige">
+      <span class="etiquette"><span class="point" style="background:#C0392B"></span>Non déblayé · il y a 1 min</span>
+    </div>
+  </div>
+</section>
+
+<section class="section blanche">
+  <div class="conteneur">
+    <div class="colonne">
+      <p class="kicker">Voir</p>
+      <h2>La carte des signalements de ta ville</h2>
+      <ul class="points">
+        <li><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0A66C2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span><div><b>Trois états, d'un coup d'œil.</b>
+          <div class="etats"><span class="etat"><span class="point" style="background:#27AE60"></span>Déblayé</span><span class="etat"><span class="point" style="background:#F39C12"></span>Partiel</span><span class="etat"><span class="point" style="background:#C0392B"></span>Non déblayé</span></div></div></li>
+        <li><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0A66C2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span><b>Toucher une pastille ouvre sa photo</b>, avec son âge : « il y a 10 min ».</span></li>
+        <li><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0A66C2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Les vieux signalements s'effacent d'eux-mêmes</b> : une information périmée nuirait à la décision.</span></li>
+      </ul>
+    </div>
+    <div class="telephones">
+      <figure><div class="tel"><img src="images/ecran-carte.jpg" width="620" height="1342" loading="lazy" alt="La carte, à Montréal"></div><figcaption>La carte, à Montréal</figcaption></figure>
+      <figure class="decale"><div class="tel"><img src="images/ecran-deblaye.jpg" width="620" height="1342" loading="lazy" alt="Un signalement et sa photo"></div><figcaption>Un signalement et sa photo</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur inverse">
+    <div class="telephones">
+      <figure><div class="tel"><img src="images/ecran-tracer.jpg" width="620" height="1342" loading="lazy" alt="Tracer son trajet"></div><figcaption>Tracer son trajet</figcaption></figure>
+      <figure class="decale"><div class="tel"><img src="images/ecran-non-deblaye.jpg" width="620" height="1342" loading="lazy" alt="Un signalement non déblayé"></div><figcaption>Un signalement non déblayé</figcaption></figure>
+    </div>
+    <div class="colonne">
+      <p class="kicker">Vérifier</p>
+      <h2>Ton trajet habituel, prêt chaque matin</h2>
+      <p class="lead">Trace ton trajet une fois : le tracé suit les rues tout seul. Après une bordée, le résumé du matin te dit ce qui a été signalé le long du chemin, avant même d'ouvrir la carte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fin sombre">
+  <div class="conteneur">
+    <div class="colonne" style="flex-basis: 460px">
+      <p class="kicker">Essayer CycloApp</p>
+      <h2>Bon hiver, bonne route.</h2>
+      <p class="lead">Montréal, Québec, Sherbrooke, Gatineau, Granby et Trois-Rivières.</p>
+    </div>
+    <dl class="contacts">
+      <div><dt>iPhone</dt><dd><a href="https://apps.apple.com/ca/app/id6787484807">CycloApp sur l'App Store</a></dd></div>
+      <div><dt>Android</dt><dd><a href="https://play.google.com/store/apps/details?id=com.nicolasmarcotte.velohiver&amp;hl=fr">CycloApp sur Google Play</a></dd></div>
+      <div><dt>Forum</dt><dd><a href="https://discord.gg/Rarg3gYZT8">Le Discord de CycloApp</a></dd></div>
+      <div><dt>Courriel</dt><dd><a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="conteneur">
+    <a href="confidentialite.html">Politique de confidentialité</a>
+    <a href="conditions.html">Conditions d'utilisation</a>
+    <a href="supprimer-compte.html">Supprimer mon compte</a>
+    <a href="donnees-ouvertes.html">Données ouvertes</a>
+    <a href="en/index.html" lang="en">English</a>
+  </div>
+</footer>
 </body>
 </html>
