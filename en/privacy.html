@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Privacy Policy — CycloApp</title>
 <link rel="alternate" hreflang="fr" href="https://cycloapp.ca/confidentialite.html">
 <link rel="alternate" hreflang="en" href="https://cycloapp.ca/en/privacy.html">
@@ -19,7 +21,7 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p class="date">CycloApp — in effect July 7, 2026, updated December 9, 2026</p>
+<p class="date">CycloApp — in effect July 7, 2026, updated December 23, 2026</p>
 
 <p>CycloApp is a community app that helps Québec's winter cyclists know the snow-clearing
 state of the streets. This policy explains what data we collect, why, and what you can
@@ -36,10 +38,16 @@ do about it.</p>
       the app, and published as <a href="open-data.html">open data</a> without your name, username or
       identifier.</li>
   <li><strong>Photos</strong>: the photos you attach to a report, with their location. Visible to everyone in the app.
+      Photos sent <strong>from February 1, 2027</strong> are also published as
+      <a href="open-data.html">open data</a>, under the CC BY 4.0 license, without your name, username
+      or identifier (details in the <a href="terms.html">terms of use</a>). Photos sent before that date
+      and those from “Automatic photos” mode never are.
       Every photo you send is automatically analyzed by Claude, Anthropic's artificial intelligence,
-      to filter out inappropriate content. Photos taken in “Automatic photos” mode stay on your phone
-      until you sort them: only the ones you choose to send leave your phone, and Claude then locates
-      the bike lane in them to crop the photo.</li>
+      to filter out inappropriate content. A photo judged off-topic or inappropriate is removed
+      automatically. You are notified in the app, and you can ask for a person to review the decision
+      by writing to us. Photos taken in “Automatic photos” mode stay on your phone until you sort them.
+      Only the ones you choose to send leave your phone, and Claude then locates the bike lane in them
+      to crop the photo.</li>
   <li><strong>Notification alerts</strong> (optional): if you turn on “Notify me when its status
       changes” for a winter route, we keep, linked to your account, your phone's notification token
       (provided by Apple or Google), the app's language, the list of routes you follow and your
@@ -65,12 +73,35 @@ do about it.</p>
   <li>No background location: your position is read only while the app is open.</li>
 </ul>
 
-<h2>Where data is stored</h2>
-<p>Data is hosted or processed by our technical service providers: Supabase (database and
-photos), Anthropic (automatic analysis of the photos you send, by the Claude AI), PostHog
-(usage data), Sentry (crash reports), Resend (service emails) and Expo (sending notifications:
-Expo receives your phone's token and the alert's text, which it passes on to Apple's or Google's
-notification service). Their servers are located in the United States.</p>
+<h2>Who receives what, and where</h2>
+<p>We share your data only with the services the app needs to work. Some of them are located
+outside Québec.</p>
+<ul>
+  <li><strong>Supabase</strong> (Montréal, Canada) hosts the database and the photos. Your account,
+      routes, reports and photos are kept there.</li>
+  <li><strong>Anthropic</strong> (United States) receives every photo you send, for the automatic
+      analysis by the Claude AI.</li>
+  <li><strong>PostHog</strong> (United States) receives usage data.</li>
+  <li><strong>Sentry</strong> (United States) receives error reports.</li>
+  <li><strong>Resend</strong> (United States) sends service emails (account confirmation, forgotten
+      password). It receives your email address.</li>
+  <li><strong>Expo</strong> (United States) sends notifications. It receives your phone's token and the
+      alert's text, which it passes on to Apple's or Google's notification service.</li>
+  <li><strong>Apple</strong> (United States) handles sign-in if you choose “Sign in with Apple”.</li>
+  <li><strong>Maps</strong> are provided by Apple Maps on iPhone and by Google Maps on Android
+      (United States). As with any online map, they receive the area shown and your phone's IP address.</li>
+  <li><strong>Open-Meteo</strong> (Europe) provides the weather. It receives a location, the center of
+      your city or the start of a route for the widget, with no account or identifier.</li>
+  <li><strong>OpenStreetMap</strong>, through its Overpass service (Europe), receives the area around a
+      route you draw, to find the streets in it.</li>
+  <li><strong>jsDelivr and GitHub</strong> serve your city's street map. They only receive your phone's
+      IP address.</li>
+  <li><strong>Have I Been Pwned</strong> checks, at sign-up, that a password hasn't already leaked
+      elsewhere. It only receives the first 5 characters of a fingerprint of your password, never the
+      password itself.</li>
+  <li><strong>Cloudflare and Gmail</strong> route and keep the messages you send to
+      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
+</ul>
 
 <h2>Retention and deletion</h2>
 <ul>
@@ -92,9 +123,11 @@ notification service). Their servers are located in the United States.</p>
 
 <h2>Your rights</h2>
 <p>In accordance with the laws applicable in Québec (including Law 25), you can request
-access to, correction of, or deletion of your data: write to
-<a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.
-We respond as promptly as we can.</p>
+access to, correction of, or deletion of your data, and receive a copy of it as a file (JSON
+format). Write to <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a> from your account's
+email address, so we can confirm it's really you. We reply in writing <strong>within 30 days</strong>.
+If you are not satisfied with the answer, you can contact the
+<a href="https://www.cai.gouv.qc.ca/">Commission d'accès à l'information du Québec</a>.</p>
 
 <h2>Security</h2>
 <p>All exchanges are encrypted (HTTPS). Data access is restricted by record-level security
@@ -105,7 +138,7 @@ rules (Row Level Security): each user can only modify their own data.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes in a significant way, the date at the top of this page will be
-updated and the app will let you know.</p>
+updated, and we will announce it in the app's notifications inbox.</p>
 
 <p class="date">This page is an English translation provided for convenience. In case of
 discrepancy, the <a href="../confidentialite.html">French version</a> prevails.</p>

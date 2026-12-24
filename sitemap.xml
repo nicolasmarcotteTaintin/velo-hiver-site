@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Les pages publiques du site, pour les moteurs de recherche (audit, site-11).
+     La page d'édition (edition/) n'y est pas : elle est privée (noindex). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cycloapp.ca/</loc></url>
+  <url><loc>https://cycloapp.ca/en/</loc></url>
+  <url><loc>https://cycloapp.ca/confidentialite.html</loc></url>
+  <url><loc>https://cycloapp.ca/en/privacy.html</loc></url>
+  <url><loc>https://cycloapp.ca/conditions.html</loc></url>
+  <url><loc>https://cycloapp.ca/en/terms.html</loc></url>
+  <url><loc>https://cycloapp.ca/donnees-ouvertes.html</loc></url>
+  <url><loc>https://cycloapp.ca/en/open-data.html</loc></url>
+  <url><loc>https://cycloapp.ca/supprimer-compte.html</loc></url>
+  <url><loc>https://cycloapp.ca/en/delete-account.html</loc></url>
+</urlset>

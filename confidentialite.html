@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Politique de confidentialité — CycloApp</title>
 <link rel="alternate" hreflang="fr" href="https://cycloapp.ca/confidentialite.html">
 <link rel="alternate" hreflang="en" href="https://cycloapp.ca/en/privacy.html">
@@ -19,7 +21,7 @@
 </head>
 <body>
 <h1>Politique de confidentialité</h1>
-<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 9 décembre 2026</p>
+<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 23 décembre 2026</p>
 
 <p>CycloApp est une application communautaire qui aide les cyclistes hivernaux du Québec à
 connaître l'état de déblaiement des rues. Cette politique explique quelles données nous
@@ -36,9 +38,15 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
       l'application, et publiés en <a href="donnees-ouvertes.html">données ouvertes</a> sans ton nom, ton
       pseudonyme ni ton identifiant.</li>
   <li><strong>Photos</strong> : les photos que tu joins à un signalement, avec leur position. Visibles par tous dans l'application.
+      Les photos envoyées <strong>à partir du 1er février 2027</strong> sont aussi publiées en
+      <a href="donnees-ouvertes.html">données ouvertes</a>, sous licence CC BY 4.0, sans ton nom, ton
+      pseudonyme ni ton identifiant (détails dans les <a href="conditions.html">conditions d'utilisation</a>).
+      Celles envoyées avant cette date et celles du mode « Photos automatiques » ne le sont jamais.
       Chaque photo envoyée est analysée automatiquement par Claude, l'intelligence artificielle d'Anthropic,
-      pour écarter les contenus inappropriés. Les photos prises par le mode « Photos automatiques » restent
-      sur ton téléphone jusqu'à ce que tu les tries : seules celles que tu choisis d'envoyer quittent ton
+      pour écarter les contenus inappropriés. Une photo jugée hors sujet ou inappropriée est retirée
+      automatiquement. Tu en es avisé dans l'app, et tu peux demander qu'une personne revoie la
+      décision en nous écrivant. Les photos prises par le mode « Photos automatiques » restent
+      sur ton téléphone jusqu'à ce que tu les tries. Seules celles que tu choisis d'envoyer quittent ton
       téléphone, et Claude y repère alors la piste cyclable pour recadrer la photo.</li>
   <li><strong>Alertes par notification</strong> (facultatives) : si tu actives « M'avertir quand son
       état change » sur un trajet d'hiver, nous gardons, liés à ton compte, le jeton de notification de
@@ -66,12 +74,36 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
   <li>Aucune localisation en arrière-plan : ta position n'est lue que lorsque l'app est ouverte.</li>
 </ul>
 
-<h2>Où sont stockées les données</h2>
-<p>Les données sont hébergées ou traitées par nos sous-traitants techniques : Supabase (base de
-données et photos), Anthropic (analyse automatique des photos envoyées par l'IA Claude), PostHog
-(données d'utilisation), Sentry (rapports d'erreur), Resend (courriels de service) et Expo (envoi
-des notifications : Expo reçoit le jeton de ton téléphone et le texte de l'alerte, qu'il transmet au
-service de notifications d'Apple ou de Google). Leurs serveurs sont situés aux États-Unis.</p>
+<h2>Qui reçoit quoi, et où</h2>
+<p>Nous ne transmettons tes données qu'aux services nécessaires au fonctionnement de l'app. Certains
+sont situés hors du Québec.</p>
+<ul>
+  <li><strong>Supabase</strong> (Montréal, Canada) héberge la base de données et les photos. Ton
+      compte, tes itinéraires, tes signalements et tes photos y sont gardés.</li>
+  <li><strong>Anthropic</strong> (États-Unis) reçoit chaque photo envoyée, pour l'analyse automatique
+      par l'IA Claude.</li>
+  <li><strong>PostHog</strong> (États-Unis) reçoit les données d'utilisation.</li>
+  <li><strong>Sentry</strong> (États-Unis) reçoit les rapports d'erreur.</li>
+  <li><strong>Resend</strong> (États-Unis) envoie les courriels de service (confirmation du compte,
+      mot de passe oublié). Il reçoit ton adresse courriel.</li>
+  <li><strong>Expo</strong> (États-Unis) envoie les notifications. Il reçoit le jeton de ton téléphone
+      et le texte de l'alerte, qu'il transmet au service de notifications d'Apple ou de Google.</li>
+  <li><strong>Apple</strong> (États-Unis) s'occupe de la connexion si tu choisis « Se connecter avec Apple ».</li>
+  <li><strong>Les cartes</strong> sont fournies par Apple Plans sur iPhone et par Google Maps sur
+      Android (États-Unis). Comme pour toute carte en ligne, ils reçoivent la zone affichée et
+      l'adresse IP de ton téléphone.</li>
+  <li><strong>Open-Meteo</strong> (Europe) fournit la météo. Il reçoit une position, celle du centre
+      de ta ville ou du départ d'un trajet pour le widget, sans compte ni identifiant.</li>
+  <li><strong>OpenStreetMap</strong>, par son service Overpass (Europe), reçoit la zone autour d'un
+      itinéraire que tu dessines, pour y trouver les rues.</li>
+  <li><strong>jsDelivr et GitHub</strong> servent le plan des rues de ta ville. Ils ne reçoivent que
+      l'adresse IP de ton téléphone.</li>
+  <li><strong>Have I Been Pwned</strong> vérifie, à l'inscription, qu'un mot de passe n'a pas déjà
+      fuité ailleurs. Il ne reçoit que les 5 premiers caractères d'une empreinte de ton mot de passe,
+      jamais le mot de passe lui-même.</li>
+  <li><strong>Cloudflare et Gmail</strong> acheminent et gardent les messages que tu envoies à
+      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
+</ul>
 
 <h2>Conservation et suppression</h2>
 <ul>
@@ -93,9 +125,11 @@ service de notifications d'Apple ou de Google). Leurs serveurs sont situés aux 
 
 <h2>Tes droits</h2>
 <p>Conformément aux lois applicables au Québec (dont la Loi 25), tu peux demander l'accès, la
-rectification ou la suppression de tes données : écris à
-<a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.
-Nous répondons dans les meilleurs délais.</p>
+rectification ou la suppression de tes données, et en recevoir une copie dans un fichier (format
+JSON). Écris à <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a> depuis l'adresse de ton
+compte, pour que nous puissions vérifier qu'il s'agit bien de toi. Nous répondons par écrit
+<strong>dans les 30 jours</strong>. Si la réponse ne te satisfait pas, tu peux t'adresser à la
+<a href="https://www.cai.gouv.qc.ca/">Commission d'accès à l'information du Québec</a>.</p>
 
 <h2>Sécurité</h2>
 <p>Les échanges sont chiffrés (HTTPS). L'accès aux données est restreint par des règles de
@@ -106,8 +140,8 @@ que ses propres données.</p>
 <p>CycloApp n'est pas destinée aux enfants de moins de 13 ans.</p>
 
 <h2>Modifications</h2>
-<p>Si cette politique change de façon importante, la date en haut de page sera mise à jour et
-l'app t'en informera.</p>
+<p>Si cette politique change de façon importante, la date en haut de page sera mise à jour, et
+nous l'annoncerons dans la boîte de notifications de l'app.</p>
 
 <footer>
   <a href="conditions.html">Conditions d'utilisation</a> · <a href="index.html">Accueil</a> · <a href="en/privacy.html">English</a>
