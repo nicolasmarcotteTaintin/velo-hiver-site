@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Politique de confidentialité</h1>
-<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 23 décembre 2026</p>
+<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 25 décembre 2026</p>
 
 <p>CycloApp est une application communautaire qui aide les cyclistes hivernaux du Québec à
 connaître l'état de déblaiement des rues. Cette politique explique quelles données nous
@@ -80,6 +80,9 @@ sont situés hors du Québec.</p>
 <ul>
   <li><strong>Supabase</strong> (Montréal, Canada) héberge la base de données et les photos. Ton
       compte, tes itinéraires, tes signalements et tes photos y sont gardés.</li>
+  <li><strong>Backblaze</strong> (Toronto, Canada) garde une copie de sécurité chiffrée de la base de
+      données et des photos, pour les retrouver en cas de panne ou d'erreur. Personne n'y accède sauf
+      pour une restauration.</li>
   <li><strong>Anthropic</strong> (États-Unis) reçoit chaque photo envoyée, pour l'analyse automatique
       par l'IA Claude.</li>
   <li><strong>PostHog</strong> (États-Unis) reçoit les données d'utilisation.</li>
@@ -108,6 +111,8 @@ sont situés hors du Québec.</p>
 <h2>Conservation et suppression</h2>
 <ul>
   <li>Ton compte, tes itinéraires, tes photos et tes signalements sont conservés tant que ton compte existe.</li>
+  <li><strong>Copie de sécurité</strong> (Backblaze) : une donnée effacée disparaît aussi de la copie,
+      au plus tard 30 jours après.</li>
   <li><strong>Données d'utilisation</strong> (PostHog) : chaque événement est effacé automatiquement après
       1 an. Le profil d'utilisation qui les regroupe (modèle du téléphone, version de l'app, position
       approximative) est gardé jusqu'à ce que nous l'effacions.</li>

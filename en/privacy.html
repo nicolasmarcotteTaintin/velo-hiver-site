@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p class="date">CycloApp — in effect July 7, 2026, updated December 23, 2026</p>
+<p class="date">CycloApp — in effect July 7, 2026, updated December 25, 2026</p>
 
 <p>CycloApp is a community app that helps Québec's winter cyclists know the snow-clearing
 state of the streets. This policy explains what data we collect, why, and what you can
@@ -79,6 +79,9 @@ outside Québec.</p>
 <ul>
   <li><strong>Supabase</strong> (Montréal, Canada) hosts the database and the photos. Your account,
       routes, reports and photos are kept there.</li>
+  <li><strong>Backblaze</strong> (Toronto, Canada) keeps an encrypted backup copy of the database and
+      the photos, to recover them after an outage or a mistake. Nobody accesses it except to restore
+      data.</li>
   <li><strong>Anthropic</strong> (United States) receives every photo you send, for the automatic
       analysis by the Claude AI.</li>
   <li><strong>PostHog</strong> (United States) receives usage data.</li>
@@ -106,6 +109,8 @@ outside Québec.</p>
 <h2>Retention and deletion</h2>
 <ul>
   <li>Your account, routes, photos and reports are kept for as long as your account exists.</li>
+  <li><strong>Backup copy</strong> (Backblaze): data you erase also disappears from the copy, within
+      30 days at most.</li>
   <li><strong>Usage data</strong> (PostHog): each event is erased automatically after 1 year. The usage
       profile that groups them (phone model, app version, approximate location) is kept until we
       erase it.</li>
