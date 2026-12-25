@@ -1,4 +1,8 @@
 {
   "_aide": "Lu par l'app CycloApp (1.4.9 et plus). null : rien à annoncer. Mode d'emploi : docs/entretien.md, dans le dépôt de l'app.",
-  "entretien": null
+  "entretien": {
+    "sorte": "entretien",
+    "debut": "2026-12-25T19:10:00-05:00",
+    "fin": "2026-12-25T19:25:00-05:00"
+  }
 }
