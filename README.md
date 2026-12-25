@@ -22,6 +22,7 @@ même adresse.
 | `confidentialite.html` | Tous les builds ; fiche App Store (FR et EN) ; fiche Google Play | Lien légal mort dans l'app et dans les deux fiches |
 | `supprimer-compte.html` | Fiche Google Play (suppression de compte et des données) | L'adresse de suppression exigée par Google ne répond plus |
 | `licences.html` | « À propos et licences », dans les builds qui suivront la 1.4.8 | Les licences des logiciels libres ne sont plus lisibles depuis l'app |
+| `etat.json` | Lu tout seul par l'app, dans les builds qui suivront la 1.4.8 : annonce d'un entretien ou d'une panne du serveur | Plus aucun moyen de prévenir les usagers quand Supabase est arrêté |
 | `donnees-ouvertes.html`, `en/open-data.html` | Liens des conditions et de la politique (FR et EN) | Lien mort dans les textes que les usagers ont acceptés |
 | `en/privacy.html`, `en/terms.html`, `en/delete-account.html` | Versions anglaises, liées depuis les pages françaises | Lien mort pour les usagers anglophones |
 | `index.html` (la racine `/`) | Fiche App Store (assistance et marketing), fiche Play (site web), promotion | La fiche pointe vers une page vide |
