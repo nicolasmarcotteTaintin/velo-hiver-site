@@ -30,7 +30,7 @@ même adresse.
 | `.well-known/security.txt` | Personnes qui signalent une faille | Rien dans l'app ; mais le champ `Expires` (2027-12-23) est à repousser avant cette date |
 | `edition/trajets-hiver.html` (+ `.css`, `.js`, `vendor/`) | Liens d'édition des trajets d'hiver distribués aux responsables | Les clés d'édition ne mènent plus nulle part |
 | `confirmer-adresse.html` | Lien du courriel « Confirmez votre adresse » (fonction Supabase `inscription-arrondissement`), valide 7 jours | La personne qui inscrit son arrondissement ne peut plus confirmer son adresse |
-| `inscription.html` | Lien « Remplissez de nouveau le formulaire » de `confirmer-adresse.html` ; liens partagés aux arrondissements | Les responsables tombent sur une page 404 |
+| `inscription.html` | Bas de l'accueil (`index.html`) ; lien « Remplissez de nouveau le formulaire » de `confirmer-adresse.html` ; liens partagés aux arrondissements | Les responsables tombent sur une page 404 |
 | `CNAME` | Le domaine lui-même | Le site quitte `cycloapp.ca` |
 
 ## Ce qui ne vit pas dans ce dépôt, avec la même règle
