@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Politique de confidentialité</h1>
-<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 25 décembre 2026</p>
+<p class="date">CycloApp — en vigueur le 7 juillet 2026, mise à jour le 26 décembre 2026</p>
 
 <p>CycloApp est une application communautaire qui aide les cyclistes hivernaux du Québec à
 connaître l'état de déblaiement des rues. Cette politique explique quelles données nous
@@ -65,6 +65,10 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
       actions de l'app avant l'erreur, qui peuvent contenir ton identifiant de compte, et un identifiant
       aléatoire propre à l'installation. Sentry reçoit aussi ton adresse IP et en déduit une position
       approximative (pays, région, parfois ville). Ces rapports servent uniquement à corriger les bogues.</li>
+  <li><strong>Inscription d'un arrondissement ou d'une ville</strong> (formulaire du site, pour les
+      responsables du déneigement) : ville, arrondissement, nom, fonction, courriel professionnel et ce que
+      tu écris dans les précisions. Ces renseignements servent uniquement à vérifier la demande et à
+      communiquer avec toi. Ils ne sont pas publiés.</li>
 </ul>
 
 <h2>Ce que nous ne faisons pas</h2>
@@ -79,7 +83,8 @@ recueillons, pourquoi, et ce que tu peux en faire.</p>
 sont situés hors du Québec.</p>
 <ul>
   <li><strong>Supabase</strong> (Montréal, Canada) héberge la base de données et les photos. Ton
-      compte, tes itinéraires, tes signalements et tes photos y sont gardés.</li>
+      compte, tes itinéraires, tes signalements et tes photos y sont gardés, tout comme les demandes d'inscription d'un
+      arrondissement ou d'une ville.</li>
   <li><strong>Backblaze</strong> (Toronto, Canada) garde une copie de sécurité chiffrée de la base de
       données et des photos, pour les retrouver en cas de panne ou d'erreur. Personne n'y accède sauf
       pour une restauration.</li>
@@ -88,7 +93,8 @@ sont situés hors du Québec.</p>
   <li><strong>PostHog</strong> (États-Unis) reçoit les données d'utilisation.</li>
   <li><strong>Sentry</strong> (États-Unis) reçoit les rapports d'erreur.</li>
   <li><strong>Resend</strong> (États-Unis) envoie les courriels de service (confirmation du compte,
-      mot de passe oublié). Il reçoit ton adresse courriel.</li>
+      mot de passe oublié, inscription d'un arrondissement ou d'une ville). Il reçoit ton adresse courriel
+      et le contenu de ces courriels.</li>
   <li><strong>Expo</strong> (États-Unis) envoie les notifications. Il reçoit le jeton de ton téléphone
       et le texte de l'alerte, qu'il transmet au service de notifications d'Apple ou de Google.</li>
   <li><strong>Apple</strong> (États-Unis) s'occupe de la connexion si tu choisis « Se connecter avec Apple ».</li>
@@ -105,7 +111,8 @@ sont situés hors du Québec.</p>
       fuité ailleurs. Il ne reçoit que les 5 premiers caractères d'une empreinte de ton mot de passe,
       jamais le mot de passe lui-même.</li>
   <li><strong>Cloudflare et Gmail</strong> acheminent et gardent les messages que tu envoies à
-      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
+      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>, et les demandes d'inscription d'un
+      arrondissement ou d'une ville.</li>
 </ul>
 
 <h2>Conservation et suppression</h2>
@@ -117,6 +124,10 @@ sont situés hors du Québec.</p>
       1 an. Le profil d'utilisation qui les regroupe (modèle du téléphone, version de l'app, position
       approximative) est gardé jusqu'à ce que nous l'effacions.</li>
   <li><strong>Rapports d'erreur</strong> (Sentry) : effacés automatiquement après 30 jours.</li>
+  <li><strong>Inscription d'un arrondissement ou d'une ville</strong> : une demande dont l'adresse n'est pas
+      confirmée est effacée après 7 jours, et une demande refusée ou restée sans suite, après 1 an. Une
+      inscription approuvée est gardée tant qu'elle est active. Une copie reste dans notre boîte courriel.
+      Pour tout faire effacer, écris à <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
   <li>Tu peux <strong>supprimer ton compte directement dans l'app</strong> (menu → « Supprimer mon compte ») :
       profil, itinéraires, photos, signalements, trajets suivis et jetons de notification sont alors
       effacés définitivement.</li>

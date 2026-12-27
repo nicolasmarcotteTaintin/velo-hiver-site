@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p class="date">CycloApp — in effect July 7, 2026, updated December 25, 2026</p>
+<p class="date">CycloApp — in effect July 7, 2026, updated December 26, 2026</p>
 
 <p>CycloApp is a community app that helps Québec's winter cyclists know the snow-clearing
 state of the streets. This policy explains what data we collect, why, and what you can
@@ -64,6 +64,9 @@ do about it.</p>
       the error, which may include your account identifier, and a random identifier specific to the
       installation. Sentry also receives your IP address and derives an approximate location from it
       (country, region, sometimes city). These reports are used only to fix bugs.</li>
+  <li><strong>Registering a borough or a city</strong> (form on the website, for the people in charge of
+      snow clearing): city, borough, name, position, work email address and what you write in the details
+      field. This information is used only to verify the request and to contact you. It is not published.</li>
 </ul>
 
 <h2>What we don't do</h2>
@@ -78,7 +81,7 @@ do about it.</p>
 outside Québec.</p>
 <ul>
   <li><strong>Supabase</strong> (Montréal, Canada) hosts the database and the photos. Your account,
-      routes, reports and photos are kept there.</li>
+      routes, reports and photos are kept there, as are requests to register a borough or a city.</li>
   <li><strong>Backblaze</strong> (Toronto, Canada) keeps an encrypted backup copy of the database and
       the photos, to recover them after an outage or a mistake. Nobody accesses it except to restore
       data.</li>
@@ -87,7 +90,8 @@ outside Québec.</p>
   <li><strong>PostHog</strong> (United States) receives usage data.</li>
   <li><strong>Sentry</strong> (United States) receives error reports.</li>
   <li><strong>Resend</strong> (United States) sends service emails (account confirmation, forgotten
-      password). It receives your email address.</li>
+      password, registering a borough or a city). It receives your email address and the content of these
+      emails.</li>
   <li><strong>Expo</strong> (United States) sends notifications. It receives your phone's token and the
       alert's text, which it passes on to Apple's or Google's notification service.</li>
   <li><strong>Apple</strong> (United States) handles sign-in if you choose “Sign in with Apple”.</li>
@@ -103,7 +107,8 @@ outside Québec.</p>
       elsewhere. It only receives the first 5 characters of a fingerprint of your password, never the
       password itself.</li>
   <li><strong>Cloudflare and Gmail</strong> route and keep the messages you send to
-      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
+      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>, and requests to register a borough or
+      a city.</li>
 </ul>
 
 <h2>Retention and deletion</h2>
@@ -115,6 +120,10 @@ outside Québec.</p>
       profile that groups them (phone model, app version, approximate location) is kept until we
       erase it.</li>
   <li><strong>Error reports</strong> (Sentry): erased automatically after 30 days.</li>
+  <li><strong>Registering a borough or a city</strong>: a request whose address is not confirmed is erased
+      after 7 days, and a request that is refused or left without follow-up, after 1 year. An approved
+      registration is kept as long as it is active. A copy stays in our mailbox. To have everything erased,
+      write to <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</li>
   <li>You can <strong>delete your account directly in the app</strong> (menu → “Delete my account”):
       your profile, routes, photos, reports, followed routes and notification tokens are then
       permanently erased.</li>

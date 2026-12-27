@@ -4,21 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--
-  MAQUETTE, connectée à rien (2026-12-26). Le formulaire pour inscrire un
-  arrondissement ou une ville aux alertes de déneigement, et la description de l'API à créer
-  pour ceux qui préfèrent brancher leur système plutôt qu'écrire un courriel.
+  Le formulaire pour inscrire un arrondissement ou une ville aux alertes de
+  déneigement, et la description de l'API à créer pour ceux qui préfèrent
+  brancher leur système plutôt qu'écrire un courriel.
 
-  Le bouton d'envoi change seulement ce qui est affiché. La politique ci-dessous
-  (connect-src 'none') interdit à la page de parler à un serveur. Pour la
-  connecter, chercher « À CONNECTER ». En ligne comme maquette, liée au bas de l'accueil :
-  le bandeau et le noindex restent tant que rien n'est connecté. Avant de la
-  connecter, mettre à jour confidentialite.html (coordonnées des responsables).
+  CONNECTÉ le 2026-12-26 à l'edge function « inscription-arrondissement » du dépôt
+  de l'app (migration 0076) : la demande est gardée, la personne reçoit un
+  courriel dont le lien ouvre confirmer-adresse.html, puis Nicolas est averti et
+  approuve à la main. L'envoi des messages, lui, n'est pas encore construit : la
+  page reste donc sans lien depuis le site, et en noindex.
 
-  La section API décrit ce que lit l'edge function topos-arrondissements du
-  dépôt de l'app (regles.ts, lireTopo) : si l'une change, changer l'autre.
+  Les vérifications d'ici sont une aide : le serveur refait tout (regles.ts).
+  Les coordonnées reçues sont décrites dans confidentialite.html.
+
+  La section API décrit ce que lit l'edge function topos-arrondissements
+  (regles.ts, lireTopo) : si l'une change, changer l'autre.
 -->
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://mytcxzitmwonqsofaejb.supabase.co; form-action 'none'; base-uri 'none'">
 <title>Inscrire un arrondissement ou une ville · CycloApp</title>
 <link rel="icon" type="image/png" sizes="32x32" href="images/icone-32.png">
 <style>
@@ -34,7 +37,6 @@
   p, ul, dl, dd { margin: 0; }
   a { color: var(--bleu); } a:hover { color: var(--bleu-fonce); }
 
-  .maquette { background: #FFF1CC; color: #4A3500; font-size: 15px; text-align: center; padding: 10px 20px; }
   .page { max-width: 720px; margin: 0 auto; padding: 28px 20px calc(64px + env(safe-area-inset-bottom)); }
   .marque { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: inherit; text-decoration: none; }
   .marque img { width: 36px; height: 36px; border-radius: 9px; display: block; }
@@ -66,10 +68,14 @@
   button { font: inherit; font-weight: 700; min-height: 50px; padding: 12px 24px; border-radius: 12px; cursor: pointer; }
   .plein { background: var(--bleu); color: #fff; border: 1px solid var(--bleu); }
   .plein:hover { background: var(--bleu-fonce); border-color: var(--bleu-fonce); }
+  .plein:disabled { opacity: 0.6; cursor: progress; }
   .contour { background: transparent; color: var(--bleu); border: 1px solid var(--bleu); margin-top: 28px; }
   .contour:hover { background: var(--bleu-doux); }
   :focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
   .envoi .aide { margin-top: 12px; }
+  #erreur-envoi { margin: 0 0 14px; font-size: 17px; }
+  /* Le piège à robots : hors de l'écran, sauté par le clavier et les lecteurs d'écran. */
+  .suite { position: absolute; left: -9999px; }
   @media (max-width: 480px) { button { width: 100%; } }
 
   /* L'API */
@@ -92,8 +98,6 @@
 </style>
 </head>
 <body>
-<p class="maquette"><strong>Maquette.</strong> Le formulaire n'envoie rien.</p>
-
 <div class="page">
   <a class="marque" href="index.html"><img src="apple-touch-icon.png" alt="">CycloApp</a>
 
@@ -151,8 +155,14 @@
           <textarea id="precisions" name="precisions" maxlength="2000"></textarea>
         </div>
 
+        <div class="suite" aria-hidden="true">
+          <label for="suite">Laissez ce champ vide</label>
+          <input type="text" id="suite" name="suite" tabindex="-1" autocomplete="off">
+        </div>
+
         <div class="envoi">
-          <button type="submit" class="plein">Envoyer la demande</button>
+          <p class="erreur" id="erreur-envoi" role="alert" hidden></p>
+          <button type="submit" class="plein" id="envoyer">Envoyer la demande</button>
           <p class="aide">Vos coordonnées servent seulement à vérifier la demande et à communiquer avec vous. <a href="confidentialite.html">Politique de confidentialité</a></p>
         </div>
       </form>
@@ -162,7 +172,9 @@
       <h1 tabindex="-1">Confirmez votre adresse</h1>
       <p class="intro">Ouvrez le lien envoyé à <strong id="courriel-envoye"></strong>. Nous vérifierons ensuite votre
       demande et nous vous écrirons.</p>
-      <button type="button" class="contour" id="retour">Revenir à la maquette</button>
+      <p class="intro">Vous n'avez rien reçu&nbsp;? Regardez dans les indésirables, ou écrivez à
+      <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</p>
+      <button type="button" class="contour" id="retour">Corriger ma demande</button>
     </section>
 
     <section id="api">
@@ -278,6 +290,11 @@ Accept: application/json</code></pre>
   'use strict';
   function $(id) { return document.getElementById(id); }
   var formulaire = $('formulaire');
+  // La clé PUBLIQUE de Supabase, la même que dans l'app : elle ouvre la porte de
+  // la fonction, et ne donne aucun droit sur les demandes.
+  var SERVEUR = 'https://mytcxzitmwonqsofaejb.supabase.co/functions/v1/inscription-arrondissement';
+  var CLE_PUBLIQUE = 'sb_publishable_wjbHQa3_6Iu2hqlF1RgDDw_YUH28id5';
+  var PAS_PARTIE = "Votre demande n'est pas partie. Vérifiez votre connexion et réessayez, ou écrivez à contact@cycloapp.ca.";
 
   // Des adresses personnelles courantes. Ce n'est qu'un rappel : la vraie
   // vérification est le lien de confirmation, puis l'approbation à la main.
@@ -309,7 +326,7 @@ Accept: application/json</code></pre>
     champ.setAttribute('aria-invalid', String(!!texte));
   }
 
-  var champs = ['ville', 'arrondissement', 'nom', 'fonction', 'courriel', 'adresse-api'].map($);
+  var champs = ['ville', 'arrondissement', 'nom', 'fonction', 'courriel', 'adresse-api', 'precisions'].map($);
   champs.forEach(function (c) {
     // Une erreur affichée s'efface dès que le champ est corrigé.
     c.addEventListener('input', function () {
@@ -333,16 +350,55 @@ Accept: application/json</code></pre>
     });
     if (premier) { premier.focus(); return; }
 
-    // À CONNECTER : envoyer la demande à une edge function (anti-robot et
-    // plafond d'envois obligatoires, tout revérifié côté serveur), et montrer
-    // la suite seulement après sa réponse.
-    $('courriel-envoye').textContent = $('courriel').value.trim();
+    var donnees = { action: 'demander', methode: formulaire.elements.methode.value };
+    ['ville', 'arrondissement', 'nom', 'fonction', 'courriel', 'adresse_api', 'precisions', 'suite'].forEach(function (n) {
+      donnees[n] = formulaire.elements[n].value;
+    });
+    envoyer(donnees);
+  });
+
+  function montrerEchec(texte) {
+    $('erreur-envoi').textContent = texte;
+    $('erreur-envoi').hidden = !texte;
+  }
+
+  // La suite ne s'affiche qu'après le « oui » du serveur, donc une fois le
+  // courriel parti.
+  function envoyer(donnees) {
+    var bouton = $('envoyer');
+    if (bouton.disabled) return;
+    montrerEchec('');
+    bouton.disabled = true;
+    bouton.textContent = 'Envoi en cours…';
+    fetch(SERVEUR, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + CLE_PUBLIQUE },
+      body: JSON.stringify(donnees),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined
+    }).then(function (rep) {
+      return rep.json().catch(function () { return {}; }).then(function (corps) {
+        if (rep.ok && corps.ok) { montrerSuite(donnees.courriel.trim()); return; }
+        var champ = corps.champ && $(corps.champ);
+        if (champ && corps.error) { montrerErreur(champ, corps.error); champ.focus(); return; }
+        // 429 et 502 portent une phrase écrite pour la personne ; le reste, non.
+        montrerEchec((rep.status === 429 || rep.status === 502) && corps.error ? corps.error : PAS_PARTIE);
+      });
+    }).catch(function () {
+      montrerEchec(PAS_PARTIE);
+    }).then(function () {
+      bouton.disabled = false;
+      bouton.textContent = 'Envoyer la demande';
+    });
+  }
+
+  function montrerSuite(courriel) {
+    $('courriel-envoye').textContent = courriel;
     $('inscription').hidden = true;
     $('api').hidden = true;
     $('envoye').hidden = false;
     window.scrollTo(0, 0);
     $('envoye').querySelector('h1').focus();
-  });
+  }
 
   $('retour').addEventListener('click', function () {
     $('envoye').hidden = true;

@@ -29,6 +29,8 @@ même adresse.
 | `.well-known/apple-app-site-association` **et** `.nojekyll` | Remplissage automatique des mots de passe sur iPhone (`webcredentials:cycloapp.ca` dans `app.json`) | Sans `.nojekyll`, GitHub Pages ne sert plus les dossiers qui commencent par un point : l'AASA disparaît |
 | `.well-known/security.txt` | Personnes qui signalent une faille | Rien dans l'app ; mais le champ `Expires` (2027-12-23) est à repousser avant cette date |
 | `edition/trajets-hiver.html` (+ `.css`, `.js`, `vendor/`) | Liens d'édition des trajets d'hiver distribués aux responsables | Les clés d'édition ne mènent plus nulle part |
+| `confirmer-adresse.html` | Lien du courriel « Confirmez votre adresse » (fonction Supabase `inscription-arrondissement`), valide 7 jours | La personne qui inscrit son arrondissement ne peut plus confirmer son adresse |
+| `inscription.html` | Lien « Remplissez de nouveau le formulaire » de `confirmer-adresse.html` ; liens partagés aux arrondissements | Les responsables tombent sur une page 404 |
 | `CNAME` | Le domaine lui-même | Le site quitte `cycloapp.ca` |
 
 ## Ce qui ne vit pas dans ce dépôt, avec la même règle
@@ -36,7 +38,7 @@ même adresse.
 | Quoi | Qui en dépend | La règle |
 |---|---|---|
 | L'invitation Discord `discord.gg/Rarg3gYZT8` | Bouton Discord de l'app, depuis la 1.4.0 (iOS build 33, Android 13) | Ne jamais la supprimer ni la remplacer : elle est sans expiration, et une nouvelle invitation ne réparerait pas les builds publiés |
-| L'adresse `contact@cycloapp.ca` | Écran « Renvoyer la confirmation » de l'app depuis la 1.4.2 ; fiche Play ; `security.txt` ; fonctions `demande-invitation` et `testeur-android` | Garder son routage chez Cloudflare (Email Routing) |
+| L'adresse `contact@cycloapp.ca` | Écran « Renvoyer la confirmation » de l'app depuis la 1.4.2 ; fiche Play ; `security.txt` ; fonctions `demande-invitation` et `inscription-arrondissement` | Garder son routage chez Cloudflare (Email Routing) |
 | L'expéditeur `noreply@cycloapp.ca` | Courriels d'Auth et des fonctions, envoyés par Resend | Garder les enregistrements DNS de Resend (SPF, DKIM) chez Cloudflare |
 
 ## Ajouter une adresse
