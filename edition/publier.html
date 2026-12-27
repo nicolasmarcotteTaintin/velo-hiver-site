@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  MAQUETTE, connectée à rien (2026-12-26). La page « Publier » des alertes
+  d'arrondissement : la personne responsable envoie un courriel à CycloApp,
+  reçoit en réponse un lien vers cette page, relit son message, puis publie.
+  Rien ne part vers les abonnés avant ce bouton.
+
+  Aujourd'hui : le message est un exemple écrit dans la page, et les boutons
+  changent seulement ce qui est affiché. La politique ci-dessous
+  (connect-src 'none') interdit à la page de parler à un serveur.
+
+  Liée nulle part, jamais indexée. Pour la connecter, chercher « À CONNECTER ».
+-->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Publier un message · CycloApp</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../images/icone-32.png">
+<style>
+  /* Couleurs de l'accueil du site (index.html). */
+  :root { color-scheme: light;
+          --bleu: #0A66C2; --bleu-fonce: #084F96; --bleu-doux: #E8F0FB; --encre: #0E1B2C;
+          --texte-doux: #5B6B80; --fond: #F4F7FB; --bord: #D9E1EB; --bord-champ: #7C8CA1; --danger: #B3261E; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font-size: 17px; line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  p { margin: 0; }
+
+  .maquette { background: #FFF1CC; color: #4A3500; font-size: 15px; text-align: center; padding: 10px 20px; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 28px 20px calc(56px + env(safe-area-inset-bottom)); }
+  .marque { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .marque img { width: 36px; height: 36px; border-radius: 9px; display: block; }
+
+  h1 { font-size: clamp(30px, 5vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; margin: 32px 0 0; text-wrap: balance; }
+  h1:focus { outline: none; }
+  .intro { color: var(--texte-doux); margin-top: 12px; max-width: 62ch; }
+  .intro strong { color: var(--encre); }
+
+  /* Téléphone : message, aperçus, boutons. Ordinateur : les aperçus à droite. */
+  .grille { display: grid; gap: 32px; margin-top: 32px; grid-template-areas: "message" "apercus" "actions"; }
+  .message { grid-area: message; } .apercus { grid-area: apercus; } .actions { grid-area: actions; }
+  @media (min-width: 860px) {
+    .grille { grid-template-columns: minmax(0, 1fr) 380px; column-gap: 48px; grid-template-rows: auto 1fr;
+              grid-template-areas: "message apercus" "actions apercus"; }
+  }
+
+  label, h2 { display: block; font-size: 17px; font-weight: 700; margin: 0; }
+  .aide { color: var(--texte-doux); font-size: 15px; margin-top: 2px; }
+  textarea { display: block; width: 100%; min-height: 200px; margin-top: 12px; padding: 14px 16px; resize: none; overflow: hidden;
+             font: inherit; color: inherit; background: #fff; border: 1px solid var(--bord-champ); border-radius: 12px; }
+  textarea[aria-invalid="true"] { border-color: var(--danger); }
+  .compte { font-size: 15px; color: var(--texte-doux); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .compte.erreur { color: var(--danger); font-weight: 600; }
+
+  .apercu + .apercu { margin-top: 28px; }
+  /* La notification, sur un écran verrouillé. */
+  .ecran { margin-top: 10px; padding: 26px 14px; border-radius: 20px; background: linear-gradient(150deg, #0B2545, #0A66C2); }
+  .notif { display: flex; gap: 11px; padding: 13px 14px; border-radius: 18px; background: #F2F5FA; font-size: 15px; line-height: 1.35; }
+  .notif img { width: 38px; height: 38px; border-radius: 9px; flex: none; }
+  .notif div { min-width: 0; }
+  .notif-titre { font-weight: 600; }
+  .notif-corps, .fiche-texte { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* La fenêtre de la cloche, dans l'app (CarteArrondissement.tsx). */
+  .fenetre { margin-top: 10px; padding: 16px; border-radius: 20px; background: #E3EAF3; }
+  .fenetre-nom { font-weight: 700; }
+  .fenetre-topo { font-size: 14px; font-weight: 600; color: #4B5A6E; margin-top: 2px; }
+  .fiche { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--bord); font-size: 15px; line-height: 1.35; }
+  .fiche-date { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+
+  .rangee { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 12px; }
+  button { font: inherit; font-weight: 700; min-height: 50px; padding: 12px 24px; border-radius: 12px; cursor: pointer; }
+  .plein { background: var(--bleu); color: #fff; border: 1px solid var(--bleu); }
+  .plein:hover { background: var(--bleu-fonce); border-color: var(--bleu-fonce); }
+  .plein:disabled { background: #C9D3E0; border-color: #C9D3E0; color: #45536A; cursor: not-allowed; }
+  .contour { background: transparent; color: var(--bleu); border: 1px solid var(--bleu); }
+  .contour:hover { background: var(--bleu-doux); }
+  :focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  @media (max-width: 480px) { .rangee button { flex: 1 1 100%; } }
+  .fin .rangee { margin-top: 28px; }
+</style>
+</head>
+<body>
+<p class="maquette"><strong>Maquette.</strong> Le message est un exemple et rien n'est envoyé.</p>
+
+<div class="page">
+  <div class="marque"><img src="../apple-touch-icon.png" alt="">CycloApp</div>
+
+  <main>
+    <section id="relire">
+      <h1 tabindex="-1">Publier ce message&nbsp;?</h1>
+      <p class="intro">Nous avons reçu votre courriel pour <strong class="nom-arrondissement"></strong>.
+      Vos abonnés le recevront seulement si vous le publiez.</p>
+
+      <div class="grille">
+        <div class="message">
+          <label for="texte">Votre message</label>
+          <p class="aide" id="aide">Corrigez-le ici au besoin. Retirez votre signature si elle y est encore.</p>
+          <textarea id="texte" maxlength="5000" aria-describedby="aide compte"></textarea>
+          <p class="compte" id="compte" aria-live="polite"></p>
+        </div>
+
+        <div class="apercus">
+          <div class="apercu">
+            <h2>La notification</h2>
+            <div class="ecran"><div class="notif">
+              <img src="../apple-touch-icon.png" alt="">
+              <div>
+                <p class="notif-titre"><span class="nom-arrondissement"></span> · topo du déneigement</p>
+                <p class="notif-corps" id="apercu-notif"></p>
+              </div>
+            </div></div>
+          </div>
+          <div class="apercu">
+            <h2>Dans l'app</h2>
+            <div class="fenetre">
+              <p class="fenetre-nom nom-arrondissement"></p>
+              <p class="fenetre-topo">Topo du déneigement</p>
+              <div class="fiche">
+                <p class="fiche-date">Aujourd'hui · <span id="heure"></span></p>
+                <p class="fiche-texte" id="apercu-fiche"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions rangee">
+          <button type="button" class="plein" id="publier">Publier</button>
+          <button type="button" class="contour" id="refuser">Ne pas publier</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="publie" class="fin" hidden>
+      <h1 tabindex="-1">Votre message est publié</h1>
+      <p class="intro">Les abonnés de <strong class="nom-arrondissement"></strong> reçoivent la notification
+      pendant les heures qu'ils ont choisies. Le message est aussi dans l'app, sur la carte.</p>
+      <div class="rangee"><button type="button" class="contour retour">Revenir à la maquette</button></div>
+    </section>
+
+    <section id="refuse" class="fin" hidden>
+      <h1 tabindex="-1">Votre message n'est pas publié</h1>
+      <p class="intro">Aucun abonné ne l'a reçu. Pour publier autre chose, envoyez-nous un nouveau courriel.</p>
+      <div class="rangee"><button type="button" class="contour retour">Revenir à la maquette</button></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // À CONNECTER : ces valeurs viendront du serveur, lues avec la clé du lien
+  // reçu par courriel. Ici, un exemple inventé.
+  var EXEMPLE = {
+    arrondissement: 'Rosemont-La Petite-Patrie',
+    heure: '10 h 12',
+    texte: 'Bonjour,\n\nLes pistes cyclables du réseau quatre saisons ont été déneigées cette nuit. ' +
+           'Le chargement de la neige commence ce soir à 19 h dans les rues locales.\n\nBonne route !'
+  };
+
+  // Les mêmes plafonds que l'edge function topos-arrondissements (regles.ts) :
+  // MAX_TEXTE pour un topo, LONGUEUR_CORPS_MAX pour une notification.
+  var MAX_TEXTE = 1000;
+  var MAX_NOTIFICATION = 300;
+
+  function $(id) { return document.getElementById(id); }
+  var champ = $('texte');
+
+  // Copie de couper() (regles.ts) : la notification telle qu'elle partirait.
+  function couper(s, max) {
+    s = s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+    return s.length <= max ? s : s.slice(0, max - 1).trimEnd() + '…';
+  }
+
+  // La zone grandit avec le texte : tout se relit sans défiler dedans.
+  function ajusterHauteur() {
+    champ.style.height = 'auto';
+    champ.style.height = (champ.scrollHeight + champ.offsetHeight - champ.clientHeight) + 'px';
+  }
+
+  // Toujours textContent, jamais innerHTML : le texte vient d'un courriel.
+  function rafraichir() {
+    ajusterHauteur();
+    var texte = champ.value.trim();
+    var vide = texte.length === 0;
+    var tropLong = texte.length > MAX_TEXTE;
+    $('apercu-notif').textContent = vide ? '' : couper('🚲 ' + texte, MAX_NOTIFICATION);
+    $('apercu-fiche').textContent = texte;
+    $('compte').textContent = vide ? 'Écrivez un message pour pouvoir publier.'
+      : tropLong ? 'Retirez ' + (texte.length - MAX_TEXTE) + ' caractère' + (texte.length - MAX_TEXTE > 1 ? 's' : '') + ' pour pouvoir publier.'
+      : texte.length + ' caractères sur ' + MAX_TEXTE;
+    $('compte').classList.toggle('erreur', vide || tropLong);
+    champ.setAttribute('aria-invalid', String(vide || tropLong));
+    $('publier').disabled = vide || tropLong;
+  }
+
+  function montrer(id) {
+    ['relire', 'publie', 'refuse'].forEach(function (s) { $(s).hidden = s !== id; });
+    if (id === 'relire') ajusterHauteur();
+    window.scrollTo(0, 0);
+    $(id).querySelector('h1').focus();
+  }
+
+  document.querySelectorAll('.nom-arrondissement').forEach(function (e) { e.textContent = EXEMPLE.arrondissement; });
+  $('heure').textContent = EXEMPLE.heure;
+  champ.value = EXEMPLE.texte;
+  champ.addEventListener('input', rafraichir);
+  window.addEventListener('resize', ajusterHauteur);
+
+  // À CONNECTER : envoyer le texte et la clé au serveur, et afficher « publié »
+  // seulement après sa réponse. La publication doit rester un clic sur ce
+  // bouton, jamais l'ouverture du lien : des filtres de courriel ouvrent les
+  // liens tout seuls pour les vérifier.
+  $('publier').addEventListener('click', function () { montrer('publie'); });
+  $('refuser').addEventListener('click', function () { montrer('refuse'); });
+  document.querySelectorAll('.retour').forEach(function (b) {
+    b.addEventListener('click', function () { montrer('relire'); });
+  });
+
+  rafraichir();
+})();
+</script>
+</body>
+</html>

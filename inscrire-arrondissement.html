@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  MAQUETTE, connectée à rien (2026-12-26). Le formulaire pour inscrire un
+  arrondissement ou une ville aux alertes de déneigement, et la description de l'API à créer
+  pour ceux qui préfèrent brancher leur système plutôt qu'écrire un courriel.
+
+  Le bouton d'envoi change seulement ce qui est affiché. La politique ci-dessous
+  (connect-src 'none') interdit à la page de parler à un serveur. Pour la
+  connecter, chercher « À CONNECTER ». En ligne comme maquette, liée nulle part :
+  le bandeau et le noindex restent tant que rien n'est connecté. Avant de la
+  connecter, mettre à jour confidentialite.html (coordonnées des responsables).
+
+  La section API décrit ce que lit l'edge function topos-arrondissements du
+  dépôt de l'app (regles.ts, lireTopo) : si l'une change, changer l'autre.
+-->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Inscrire un arrondissement ou une ville · CycloApp</title>
+<link rel="icon" type="image/png" sizes="32x32" href="images/icone-32.png">
+<style>
+  /* Couleurs de l'accueil du site (index.html), comme edition/publier.html. */
+  :root { color-scheme: light;
+          --bleu: #0A66C2; --bleu-fonce: #084F96; --bleu-doux: #E8F0FB; --encre: #0E1B2C;
+          --texte-doux: #5B6B80; --fond: #F4F7FB; --bord: #D9E1EB; --bord-champ: #7C8CA1; --danger: #B3261E;
+          --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font-size: 17px; line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  p, ul, dl, dd { margin: 0; }
+  a { color: var(--bleu); } a:hover { color: var(--bleu-fonce); }
+
+  .maquette { background: #FFF1CC; color: #4A3500; font-size: 15px; text-align: center; padding: 10px 20px; }
+  .page { max-width: 720px; margin: 0 auto; padding: 28px 20px calc(64px + env(safe-area-inset-bottom)); }
+  .marque { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: inherit; text-decoration: none; }
+  .marque img { width: 36px; height: 36px; border-radius: 9px; display: block; }
+  h1 { font-size: clamp(30px, 5vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; margin: 32px 0 0; text-wrap: balance; }
+  h1:focus { outline: none; }
+  h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 0; }
+  h3 { font-size: 19px; font-weight: 700; margin: 36px 0 0; }
+  .intro { color: var(--texte-doux); margin-top: 12px; }
+
+  /* Formulaire */
+  form { margin-top: 32px; display: grid; gap: 24px; }
+  label, legend { font-weight: 700; padding: 0; }
+  .champ > label { display: block; }
+  .aide { color: var(--texte-doux); font-size: 15px; margin-top: 2px; }
+  input[type="text"], input[type="email"], input[type="url"], textarea {
+    display: block; width: 100%; min-height: 50px; margin-top: 8px; padding: 11px 14px; font: inherit; color: inherit;
+    background-color: #fff; border: 1px solid var(--bord-champ); border-radius: 12px; }
+  textarea { min-height: 110px; resize: vertical; }
+  [aria-invalid="true"] { border-color: var(--danger) !important; }
+  .erreur { color: var(--danger); font-size: 15px; font-weight: 600; margin-top: 6px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choix { display: grid; gap: 12px; margin-top: 10px; }
+  .option { display: flex; gap: 12px; padding: 16px; background: #fff; border: 1px solid var(--bord-champ); border-radius: 12px; cursor: pointer; font-weight: 400; }
+  .option:has(input:checked) { border-color: var(--bleu); box-shadow: inset 0 0 0 1px var(--bleu); }
+  .option input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--bleu); flex: none; }
+  .option strong { display: block; }
+  .option span span { color: var(--texte-doux); font-size: 15px; display: block; }
+  .facultatif { font-weight: 400; color: var(--texte-doux); }
+  button { font: inherit; font-weight: 700; min-height: 50px; padding: 12px 24px; border-radius: 12px; cursor: pointer; }
+  .plein { background: var(--bleu); color: #fff; border: 1px solid var(--bleu); }
+  .plein:hover { background: var(--bleu-fonce); border-color: var(--bleu-fonce); }
+  .contour { background: transparent; color: var(--bleu); border: 1px solid var(--bleu); margin-top: 28px; }
+  .contour:hover { background: var(--bleu-doux); }
+  :focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  .envoi .aide { margin-top: 12px; }
+  @media (max-width: 480px) { button { width: 100%; } }
+
+  /* L'API */
+  #api { margin-top: 72px; padding-top: 48px; border-top: 1px solid var(--bord); scroll-margin-top: 0; }
+  #api p, #api ul { margin-top: 10px; }
+  #api ul { padding-left: 22px; } #api li + li { margin-top: 6px; }
+  code { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
+  :not(pre) > code { background: #E6ECF4; border-radius: 5px; padding: 1px 5px; }
+  pre { margin: 14px 0 0; padding: 16px 18px; border-radius: 12px; background: #0B2545; color: #E8F0FB; font-size: 15px; line-height: 1.5; overflow-x: auto; }
+  .fiche { margin-top: 14px; background: #fff; border: 1px solid var(--bord); border-radius: 12px; }
+  .fiche > div { padding: 12px 16px; } .fiche > div + div { border-top: 1px solid var(--bord); }
+  .fiche dt .type { color: var(--texte-doux); font-size: 14px; margin-left: 6px; }
+  .fiche dd { font-size: 16px; margin-top: 4px; }
+  @media (min-width: 640px) {
+    .fiche > div { display: grid; grid-template-columns: 236px 1fr; gap: 20px; }
+    .fiche dt .type { display: block; margin: 3px 0 0; } .fiche dd { margin-top: 0; }
+    .fiche.codes > div { grid-template-columns: 90px 1fr; }
+  }
+  footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--bord); font-size: 15px; color: var(--texte-doux); }
+</style>
+</head>
+<body>
+<p class="maquette"><strong>Maquette.</strong> Le formulaire n'envoie rien.</p>
+
+<div class="page">
+  <a class="marque" href="index.html"><img src="apple-touch-icon.png" alt="">CycloApp</a>
+
+  <main>
+    <section id="inscription">
+      <h1>Inscrire un arrondissement ou une ville</h1>
+      <p class="intro">Annoncez vos opérations de déneigement aux cyclistes de votre arrondissement ou de votre ville.
+      Les abonnés reçoivent une notification, et votre message s'affiche sur la carte de CycloApp.</p>
+
+      <form id="formulaire" novalidate>
+        <div class="champ">
+          <label for="ville">Ville</label>
+          <input type="text" id="ville" name="ville" autocomplete="off" maxlength="100" required data-vide="Écrivez le nom de la ville.">
+        </div>
+        <div class="champ">
+          <label for="arrondissement">Arrondissement <span class="facultatif">(facultatif)</span></label>
+          <p class="aide" id="aide-arrondissement">Laissez vide si vous inscrivez toute la ville.</p>
+          <input type="text" id="arrondissement" name="arrondissement" autocomplete="off" maxlength="100" aria-describedby="aide-arrondissement">
+        </div>
+        <div class="champ">
+          <label for="nom">Votre nom</label>
+          <input type="text" id="nom" name="nom" autocomplete="name" maxlength="100" required data-vide="Écrivez votre nom.">
+        </div>
+        <div class="champ">
+          <label for="fonction">Votre fonction</label>
+          <input type="text" id="fonction" name="fonction" autocomplete="organization-title" maxlength="100" required data-vide="Écrivez votre fonction.">
+        </div>
+        <div class="champ">
+          <label for="courriel">Votre courriel professionnel</label>
+          <p class="aide" id="aide-courriel">Il sert à vérifier que vous représentez l'arrondissement ou la ville.</p>
+          <input type="email" id="courriel" name="courriel" autocomplete="email" maxlength="254" required
+                 aria-describedby="aide-courriel" data-vide="Écrivez votre courriel professionnel.">
+        </div>
+
+        <fieldset>
+          <legend>Comment enverrez-vous vos messages&nbsp;?</legend>
+          <div class="choix">
+            <label class="option"><input type="radio" name="methode" value="courriel" checked>
+              <span><strong>Par courriel</strong>
+              <span>Vous nous écrivez, nous vous envoyons la confirmation, puis vous publiez votre message. Rien à installer.</span></span></label>
+            <label class="option"><input type="radio" name="methode" value="api">
+              <span><strong>Par une API</strong>
+              <span>CycloApp lit vos messages dans votre système. Une personne doit la programmer.</span></span></label>
+          </div>
+        </fieldset>
+        <div class="champ" id="bloc-api" hidden>
+          <label for="adresse-api">Adresse de l'API <span class="facultatif">(facultatif)</span></label>
+          <p class="aide" id="aide-api">Laissez vide si elle n'existe pas encore. N'écrivez pas la clé d'accès ici.
+          <a href="#api">Voir ce que l'API doit faire</a></p>
+          <input type="url" id="adresse-api" name="adresse_api" inputmode="url" maxlength="500" placeholder="https://" aria-describedby="aide-api">
+        </div>
+
+        <div class="champ">
+          <label for="precisions">Précisions <span class="facultatif">(facultatif)</span></label>
+          <textarea id="precisions" name="precisions" maxlength="2000"></textarea>
+        </div>
+
+        <div class="envoi">
+          <button type="submit" class="plein">Envoyer la demande</button>
+          <p class="aide">Vos coordonnées servent seulement à vérifier la demande et à communiquer avec vous. <a href="confidentialite.html">Politique de confidentialité</a></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="envoye" hidden>
+      <h1 tabindex="-1">Confirmez votre adresse</h1>
+      <p class="intro">Ouvrez le lien envoyé à <strong id="courriel-envoye"></strong>. Nous vérifierons ensuite votre
+      demande et nous vous écrirons.</p>
+      <button type="button" class="contour" id="retour">Revenir à la maquette</button>
+    </section>
+
+    <section id="api">
+      <h2>L'API à créer</h2>
+      <p>Cette section s'adresse à la personne qui programme l'API. Vous n'en avez pas besoin si vous envoyez vos
+      messages par courriel.</p>
+      <p>L'API donne le topo du déneigement de l'arrondissement ou de la ville en JSON, avec au plus un topo par jour. CycloApp la lit
+      toutes les 15 minutes, de 5&nbsp;h à 22&nbsp;h, et prévient les abonnés quand un nouveau topo paraît. Aucune
+      autre vérification n'a lieu. Une personne doit donc relire chaque topo avant que l'API le rende.</p>
+
+      <h3>La requête</h3>
+<pre><code>GET https://exemple.ca/api/deneigement
+Authorization: Bearer VOTRE_CLE
+Accept: application/json</code></pre>
+      <ul>
+        <li>L'adresse est à votre choix, en HTTPS et sans redirection. Elle rend toujours le topo le plus récent.</li>
+        <li>Créez une clé réservée à CycloApp. Nous conviendrons d'une façon sûre de la transmettre. Elle reste sur
+        notre serveur, jamais dans l'app.</li>
+        <li>La réponse arrive en moins de 15 secondes et pèse moins de 256&nbsp;Ko.</li>
+      </ul>
+
+      <h3>La réponse</h3>
+      <p>Voici un exemple fictif et complet.</p>
+<pre tabindex="0" aria-label="Exemple de réponse en JSON"><code id="exemple-json">{
+  "version_format": 1,
+  "date": "2027-01-15",
+  "publie_le": "2027-01-15T13:05:00Z",
+  "deneigement_mentionne": true,
+  "reseau_cyclable": {
+    "mentionne": true,
+    "operations": [
+      {
+        "type": "deblaiement",
+        "libelle": "Déblaiement",
+        "statut": "terminee",
+        "citation": "Les pistes cyclables ont été déblayées cette nuit."
+      }
+    ]
+  },
+  "operations": [
+    {
+      "type": "deblaiement",
+      "libelle": "Déblaiement",
+      "statut": "terminee",
+      "reseaux": ["pistes_cyclables"],
+      "citation": "Les pistes cyclables ont été déblayées cette nuit."
+    },
+    {
+      "type": "chargement",
+      "libelle": "Chargement de la neige",
+      "statut": "en_cours",
+      "reseaux": [],
+      "avancement_pct": 40,
+      "citation": "Le chargement de la neige est fait à 40 %."
+    }
+  ],
+  "remarques": [
+    { "citation": "Prochain topo demain matin." }
+  ]
+}</code></pre>
+
+      <h3>Les champs</h3>
+      <p>Tous sont obligatoires, sauf ceux marqués facultatifs. Une liste peut être vide. S'il manque un champ
+      obligatoire, CycloApp ignore la réponse et garde le topo précédent.</p>
+      <dl class="fiche">
+        <div><dt><code>version_format</code> <span class="type">nombre</span></dt><dd>Toujours <code>1</code>.</dd></div>
+        <div><dt><code>date</code> <span class="type">texte</span></dt><dd>Le jour du topo, à l'heure de l'Est, au format <code>AAAA-MM-JJ</code>.</dd></div>
+        <div><dt><code>publie_le</code> <span class="type">texte</span></dt><dd>Le moment de la publication, au format ISO&nbsp;8601. Il change quand vous corrigez le topo.</dd></div>
+        <div><dt><code>deneigement_mentionne</code> <span class="type">booléen</span></dt><dd><code>false</code> si le topo n'annonce rien. Les abonnés ne sont alors pas prévenus.</dd></div>
+        <div><dt><code>reseau_cyclable</code> <span class="type">objet</span></dt><dd><code>mentionne</code> dit si le topo parle des pistes cyclables. <code>operations</code> reprend les opérations qui en parlent. Elles s'affichent en premier et forment le texte de la notification.</dd></div>
+        <div><dt><code>operations</code> <span class="type">liste</span></dt><dd>Toutes les opérations du topo, 40 au plus.</dd></div>
+        <div><dt><code>remarques</code> <span class="type">liste</span></dt><dd>Les autres phrases utiles, 40 au plus. Chacune contient une <code>citation</code>.</dd></div>
+      </dl>
+
+      <h3>Une opération</h3>
+      <dl class="fiche">
+        <div><dt><code>citation</code> <span class="type">texte</span></dt><dd>La phrase que liront les cyclistes, mot pour mot. Texte simple, 1000 caractères au plus. La notification s'arrête à 300.</dd></div>
+        <div><dt><code>libelle</code> <span class="type">texte</span></dt><dd>Le nom de l'opération, dans vos mots.</dd></div>
+        <div><dt><code>type</code> <span class="type">texte</span></dt><dd><code>deblaiement</code>, <code>epandage</code>, <code>chargement</code>, <code>vidage</code> ou <code>autre</code>.</dd></div>
+        <div><dt><code>statut</code> <span class="type">texte</span></dt><dd><code>planifiee</code>, <code>en_cours</code>, <code>terminee</code>, <code>suspendue</code> ou <code>non_precise</code>.</dd></div>
+        <div><dt><code>reseaux</code> <span class="type">liste, facultatif</span></dt><dd><code>chaussees</code>, <code>trottoirs</code>, <code>pistes_cyclables</code>, <code>ruelles</code>. Vide si le topo ne le précise pas.</dd></div>
+        <div><dt><code>avancement_pct</code> <span class="type">nombre, facultatif</span></dt><dd>Un entier de 0 à 100.</dd></div>
+      </dl>
+
+      <h3>Les codes de réponse</h3>
+      <dl class="fiche codes">
+        <div><dt><code>200</code></dt><dd>Le topo le plus récent, même s'il date de quelques jours.</dd></div>
+        <div><dt><code>404</code></dt><dd>Aucun topo publié. CycloApp retire alors vos topos de l'app. Ne l'utilisez pas pour une panne.</dd></div>
+        <div><dt><code>401</code></dt><dd>La clé est absente ou refusée.</dd></div>
+        <div><dt><code>500</code></dt><dd>Une panne de votre côté. CycloApp garde le dernier topo et réessaie 15 minutes plus tard.</dd></div>
+      </dl>
+
+      <h3>Corriger ou retirer un topo</h3>
+      <ul>
+        <li>Pour corriger, gardez la même <code>date</code> et changez <code>publie_le</code>. Le texte change dans
+        l'app, sans nouvelle notification.</li>
+        <li>Pour retirer, rendez le topo précédent, ou un code <code>404</code> s'il n'y en a pas.</li>
+        <li>Une notification déjà reçue ne peut pas être reprise.</li>
+      </ul>
+
+      <h3>Essayer votre API</h3>
+<pre tabindex="0" aria-label="Commande d'essai"><code>curl -i -H "Authorization: Bearer VOTRE_CLE" \
+  https://exemple.ca/api/deneigement</code></pre>
+      <p>Une question&nbsp;? Écrivez à <a href="mailto:contact@cycloapp.ca">contact@cycloapp.ca</a>.</p>
+    </section>
+  </main>
+
+  <footer><a href="confidentialite.html">Politique de confidentialité</a> · <a href="conditions.html">Conditions d'utilisation</a> · <a href="index.html">Accueil</a></footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var formulaire = $('formulaire');
+
+  // Des adresses personnelles courantes. Ce n'est qu'un rappel : la vraie
+  // vérification est le lien de confirmation, puis l'approbation à la main.
+  var PERSONNELS = /@(gmail|hotmail|outlook|live|yahoo|icloud|me|videotron|bell|sympatico|proton|protonmail)\.(com|ca|net|fr|me)$/i;
+
+  function probleme(champ) {
+    var v = champ.value.trim();
+    if (!v) return champ.required ? champ.dataset.vide : '';
+    if (champ.id === 'courriel') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Vérifiez le courriel, par exemple nom@organisation.ca.';
+      if (PERSONNELS.test(v)) return 'Utilisez votre adresse professionnelle, pas une adresse personnelle.';
+    }
+    if (champ.id === 'adresse-api' && !$('bloc-api').hidden && !/^https:\/\/[^\s/]+\.[^\s/]+/i.test(v))
+      return "L'adresse doit commencer par https://.";
+    return '';
+  }
+
+  // Le message sous le champ, relié à lui pour les lecteurs d'écran.
+  function montrerErreur(champ, texte) {
+    var id = 'erreur-' + champ.id;
+    var p = $(id);
+    if (!p && texte) {
+      p = document.createElement('p');
+      p.id = id; p.className = 'erreur';
+      champ.after(p);
+      champ.setAttribute('aria-describedby', ((champ.getAttribute('aria-describedby') || '') + ' ' + id).trim());
+    }
+    if (p) { p.textContent = texte; p.hidden = !texte; }
+    champ.setAttribute('aria-invalid', String(!!texte));
+  }
+
+  var champs = ['ville', 'arrondissement', 'nom', 'fonction', 'courriel', 'adresse-api'].map($);
+  champs.forEach(function (c) {
+    // Une erreur affichée s'efface dès que le champ est corrigé.
+    c.addEventListener('input', function () {
+      if (c.getAttribute('aria-invalid') === 'true') montrerErreur(c, probleme(c));
+    });
+  });
+
+  function choisirMethode() {
+    $('bloc-api').hidden = formulaire.elements.methode.value !== 'api';
+  }
+  formulaire.addEventListener('change', choisirMethode);
+  choisirMethode();
+
+  formulaire.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var premier = null;
+    champs.forEach(function (c) {
+      var texte = probleme(c);
+      montrerErreur(c, texte);
+      if (texte && !premier) premier = c;
+    });
+    if (premier) { premier.focus(); return; }
+
+    // À CONNECTER : envoyer la demande à une edge function (anti-robot et
+    // plafond d'envois obligatoires, tout revérifié côté serveur), et montrer
+    // la suite seulement après sa réponse.
+    $('courriel-envoye').textContent = $('courriel').value.trim();
+    $('inscription').hidden = true;
+    $('api').hidden = true;
+    $('envoye').hidden = false;
+    window.scrollTo(0, 0);
+    $('envoye').querySelector('h1').focus();
+  });
+
+  $('retour').addEventListener('click', function () {
+    $('envoye').hidden = true;
+    $('inscription').hidden = false;
+    $('api').hidden = false;
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
