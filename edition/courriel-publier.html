@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  MAQUETTE, connectée à rien (2026-12-26). Le courriel que reçoit la personne
+  responsable après avoir écrit à l'adresse de son arrondissement. Son bouton
+  ouvre publier.html : c'est là que le message est publié, jamais ici.
+
+  Le courriel lui-même est entre « DÉBUT DU COURRIEL » et « FIN DU COURRIEL ».
+  Il est fait de tableaux et de styles écrits dans chaque balise, parce que
+  Outlook et Gmail ignorent une bonne partie du CSS. Le reste de la page (le
+  bandeau, l'objet, les adresses) sert seulement à le montrer.
+
+  À CONNECTER :
+  - L'envoyer à l'adresse APPROUVÉE à l'inscription, jamais au « Répondre à » du
+    courriel reçu. C'est ce qui bloque un imposteur.
+  - Remplacer les liens relatifs par des adresses complètes (https://cycloapp.ca/…),
+    et ajouter la clé du message au lien du bouton, après un « # » : cette partie
+    de l'adresse ne part jamais vers GitHub, qui sert la page.
+  - Le message reçu est du texte d'inconnu : échapper le HTML, PUIS changer les
+    retours de ligne en <br> (Outlook ne connaît pas white-space).
+  - Joindre une version texte, avec l'adresse de la page écrite au long.
+-->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Publier votre message pour Rosemont-La Petite-Patrie ?</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../images/icone-32.png">
+<style>
+  /* Autour du courriel seulement. */
+  :root { color-scheme: light; }
+  body { margin: 0; background: #F4F7FB; color: #0E1B2C; font-size: 17px; line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .maquette { margin: 0; background: #FFF1CC; color: #4A3500; font-size: 15px; text-align: center; padding: 10px 20px; }
+  .boite { max-width: 640px; margin: 0 auto; padding: 28px 20px calc(56px + env(safe-area-inset-bottom)); }
+  .objet { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+  .adresses { margin: 14px 0 24px; font-size: 15px; color: #5B6B80; }
+  .adresses div { display: grid; grid-template-columns: 92px minmax(0, 1fr); padding: 2px 0; }
+  .adresses dd { margin: 0; color: #0E1B2C; overflow-wrap: anywhere; }
+  .courriel { border: 1px solid #D9E1EB; border-radius: 12px; overflow: hidden; background: #fff; }
+  a:focus-visible { outline: 3px solid #0A66C2; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<p class="maquette"><strong>Maquette.</strong> Un exemple de courriel. Rien n'est envoyé.</p>
+
+<div class="boite">
+  <p class="objet">Publier votre message pour Rosemont-La Petite-Patrie&nbsp;?</p>
+  <dl class="adresses">
+    <div><dt>De</dt><dd>CycloApp &lt;noreply@cycloapp.ca&gt;</dd></div>
+    <div><dt>À</dt><dd>prenom.nom@exemple.ca</dd></div>
+    <div><dt>Répondre à</dt><dd>contact@cycloapp.ca</dd></div>
+  </dl>
+
+  <div class="courriel">
+<!-- ==================== DÉBUT DU COURRIEL ==================== -->
+<div lang="fr" dir="ltr">
+<!-- L'aperçu montré à côté de l'objet dans la boîte de réception. -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">Vos abonnés le recevront seulement si vous le publiez.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
+<tr><td align="center" style="padding:28px 24px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:540px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:17px; line-height:26px; color:#0E1B2C; text-align:left;">
+
+  <tr><td>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="padding-right:10px;"><img src="../apple-touch-icon.png" width="36" height="36" alt="" style="display:block; border:0; border-radius:9px;"></td>
+      <td style="font-family:inherit; font-size:17px; font-weight:700; color:#0E1B2C;">CycloApp</td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td style="padding-top:26px;">
+    <h1 style="margin:0; font-size:28px; line-height:34px; font-weight:800; color:#0E1B2C;">Publier ce message&nbsp;?</h1>
+  </td></tr>
+  <tr><td style="padding-top:12px; color:#5B6B80;">
+    Nous avons reçu votre courriel à 10&nbsp;h&nbsp;12 pour <strong style="color:#0E1B2C;">Rosemont-La Petite-Patrie</strong>.
+    Vos abonnés le recevront seulement si vous le publiez.
+  </td></tr>
+
+  <!-- Le message reçu. -->
+  <tr><td style="padding-top:22px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td bgcolor="#F4F7FB" style="background-color:#F4F7FB; border:1px solid #D9E1EB; border-radius:12px; padding:18px 20px; font-family:inherit; font-size:17px; line-height:26px; color:#0E1B2C; word-break:break-word;">
+        Bonjour,<br><br>
+        Les pistes cyclables du réseau quatre saisons ont été déneigées cette nuit. Le chargement de la neige commence ce soir à 19&nbsp;h dans les rues locales.<br><br>
+        Bonne route&nbsp;!
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Le bouton : la couleur est sur la cellule, sinon Outlook la perd. -->
+  <tr><td style="padding-top:24px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td align="center" bgcolor="#0A66C2" style="background-color:#0A66C2; border-radius:12px; mso-padding-alt:13px 36px;">
+        <a href="publier.html" style="display:inline-block; padding:13px 36px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:17px; line-height:24px; font-weight:700; color:#FFFFFF; text-decoration:none; border-radius:12px;">Publier</a>
+      </td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding-top:14px; color:#5B6B80;">
+    Une page s'ouvre pour relire le message, le corriger au besoin et le publier.
+    Le lien fonctionne pendant 24&nbsp;heures. Pour ne rien publier, ignorez ce courriel.
+  </td></tr>
+
+  <tr><td style="padding-top:28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="border-top:1px solid #D9E1EB; padding-top:18px; font-family:inherit; font-size:15px; line-height:23px; color:#5B6B80;">
+        Ne transférez pas ce courriel. La personne qui le reçoit pourrait publier à votre place.<br><br>
+        Vous n'avez pas écrit ce message&nbsp;? Ne le publiez pas et avertissez-nous à
+        <a href="mailto:contact@cycloapp.ca" style="color:#0A66C2; text-decoration:underline;">contact@cycloapp.ca</a>.
+      </td>
+    </tr></table>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</div>
+<!-- ===================== FIN DU COURRIEL ===================== -->
+  </div>
+</div>
+</body>
+</html>
